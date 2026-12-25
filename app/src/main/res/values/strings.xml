@@ -7,40 +7,63 @@
 
     <string name="alert_detail">Más de %1$d s por encima del límite</string>
 
+    <!-- Ajustes: secciones -->
     <string name="section_metric">Métrica</string>
+    <string name="section_terrain">Terreno</string>
+    <string name="section_limits">Límites</string>
+    <string name="section_alerts">Avisos</string>
+    <string name="section_manage">Gestionar</string>
+
+    <!-- Métrica -->
     <string name="primary">Principal</string>
-    <string name="secondary">Secundaria</string>
+    <string name="primary_title">Métrica principal</string>
+    <string name="primary_desc">La potencia se mide con la media de 3 s. Si el potenciómetro no da datos, pasa solo al pulso.</string>
     <string name="power">Potencia</string>
     <string name="heart_rate">Pulso</string>
-    <string name="secondary_safety">Freno de seguridad</string>
-    <string name="secondary_off">Desactivada</string>
+    <string name="watch_heart_rate">Vigilar pulso</string>
+    <string name="watch_power">Vigilar potencia</string>
+    <string name="watch_desc">Avisa también si pasa su límite</string>
 
-    <string name="section_terrain">Terreno</string>
+    <!-- Terreno -->
     <string name="climb_enter">Subida desde</string>
-    <string name="climb_exit">Sale de la subida bajo</string>
+    <string name="climb_enter_desc">Pasa a subida cuando la pendiente supera el %1$s durante %2$d s.</string>
+    <string name="climb_exit">Fin de subida</string>
+    <string name="climb_exit_desc">Vuelve al llano cuando la pendiente baja del %1$s durante %2$d s. No puede ser mayor que la entrada en subida.</string>
     <string name="descent">Bajada desde</string>
-    <string name="terrain_seconds">Tiempo para cambiar</string>
+    <string name="descent_desc">Pasa a bajada cuando la pendiente baja del %1$s durante %2$d s. En bajada no avisa.</string>
+    <string name="terrain_time">Tiempo para cambiar</string>
+    <string name="terrain_time_desc">Lo que tiene que durar una pendiente para cambiar de terreno: %1$d s. Así un repecho corto no cambia el límite.</string>
 
-    <string name="section_limits">Límites</string>
-    <string name="flat_power">Llano, % del FTP</string>
-    <string name="climb_power">Subida, % del FTP</string>
-    <string name="flat_hr">Llano, % de la FC máx.</string>
-    <string name="climb_hr">Subida, % de la FC máx.</string>
-    <string name="burst_percent">Repecho en subida</string>
-    <string name="burst_seconds">Repecho, como mucho</string>
+    <!-- Límites -->
+    <string name="flat">Llano</string>
+    <string name="climb">Subida</string>
+    <string name="limit_power_desc">%1$d %% del FTP: %2$d W.</string>
+    <string name="limit_power_no_ftp">%1$d %% del FTP. Configura el FTP en tu perfil del Karoo para ver los vatios.</string>
+    <string name="limit_hr_desc">%1$d %% de la FC máxima: %2$d ppm.</string>
+    <string name="limit_hr_no_max">%1$d %% de la FC máxima. Configúrala en tu perfil del Karoo para ver las pulsaciones.</string>
+    <string name="limits_summary">%1$s · %2$s</string>
     <string name="watts">%1$d W</string>
     <string name="bpm">%1$d ppm</string>
-    <string name="burst_up_to">hasta %1$d W</string>
-    <string name="no_ftp">sin FTP en el perfil</string>
-    <string name="no_max_hr">sin FC máx. en el perfil</string>
+    <string name="percent_ftp">%1$d %% FTP</string>
+    <string name="percent_max_hr">%1$d %% FC máx.</string>
+    <string name="burst">Repecho</string>
+    <string name="burst_desc">En subida deja pasar del límite un rato sin ponerse en rojo.</string>
+    <string name="burst_summary">+%1$d %% durante %2$d s</string>
+    <string name="burst_margin">Margen</string>
+    <string name="burst_margin_desc">Hasta %1$s por encima del límite de subida (+%2$d %%).</string>
+    <string name="burst_margin_desc_no_ftp">Hasta un %1$d %% por encima del límite de subida.</string>
+    <string name="burst_duration">Duración</string>
+    <string name="burst_duration_desc">Como mucho %1$d s seguidos; después cuenta como rojo.</string>
 
-    <string name="section_alerts">Avisos</string>
+    <!-- Avisos -->
     <string name="warning">Amarillo desde</string>
+    <string name="warning_desc">El campo se pone amarillo al llegar al %1$d %% del límite.</string>
     <string name="alert_delay">Avisar tras</string>
+    <string name="alert_delay_desc">Avisa si sigues en rojo %1$d s seguidos, solo mientras grabas la actividad.</string>
     <string name="sound">Sonido</string>
-    <string name="yes">Sí</string>
-    <string name="no">No</string>
 
-    <string name="defaults">Valores por defecto</string>
-    <string name="back">Volver</string>
+    <!-- Gestionar -->
+    <string name="reset">Restablecer configuración</string>
+    <string name="reset_confirm">Pulsa otra vez para restablecer</string>
+    <string name="reset_desc">Vuelve a los valores por defecto</string>
 </resources>

@@ -1,5 +1,6 @@
 plugins {
     id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 android {
@@ -39,6 +40,9 @@ android {
     }
     buildFeatures {
         buildConfig = true
+        // La pantalla de ajustes usa Compose, con las piezas del Karoo de karoo-lightcontrol.
+        // El campo de datos no: se dibuja a mano, como en karoo-screens.
+        compose = true
     }
     testOptions {
         unitTests.isIncludeAndroidResources = true
@@ -61,6 +65,11 @@ kotlin {
 dependencies {
     implementation("io.hammerhead:karoo-ext:1.1.9")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+    // Pantalla de ajustes, mismas versiones que karoo-lightcontrol.
+    implementation("androidx.activity:activity-compose:1.13.0")
+    implementation("androidx.compose.ui:ui:1.12.1")
+    implementation("androidx.compose.material3:material3:1.5.0")
+    implementation("androidx.compose.material:material-icons-extended:1.7.8")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.16")
 }

@@ -7,5 +7,5 @@
     "latestVersionCode": 1,
     "developer": "eduferro26",
     "description": "Avisa cuando te pasas de potencia o pulso, con un límite para el llano y otro para las subidas.",
-    "releaseNotes": "Primera versión: campo de datos con colores según el límite del terreno y aviso cuando sigues en rojo."
+    "releaseNotes": "Pantalla de ajustes con el aspecto del Karoo: secciones, páginas interiores, selector y deslizador."
 }

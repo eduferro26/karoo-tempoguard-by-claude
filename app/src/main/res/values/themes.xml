@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="background">#FFFFFF</color>
-    <color name="ink">#0B0B0B</color>
-    <color name="muted">#565656</color>
-    <color name="accent">#0B62D6</color>
+    <!-- Colores del aviso en ruta (InRideAlert los pide como recursos). -->
     <color name="alert_background">#C8102E</color>
     <color name="alert_text">#FFFFFF</color>
 
+    <!-- Las pantallas de ajustes del Karoo son siempre claras; el resto lo pinta Compose. -->
     <style name="Theme.Guard" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/background</item>
-        <item name="android:statusBarColor">@color/background</item>
+        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:statusBarColor">@android:color/white</item>
     </style>
 </resources>

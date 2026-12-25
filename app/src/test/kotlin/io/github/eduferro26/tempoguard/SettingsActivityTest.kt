@@ -3,10 +3,9 @@ package io.github.eduferro26.tempoguard
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
-import android.widget.ScrollView
+import androidx.activity.compose.setContent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -18,11 +17,18 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
+/**
+ * Dibuja cada página de ajustes a la escala exacta del Karoo 3 (480 × 800 px, 300 dpi) y guarda las
+ * imágenes en build/capturas, para compararlas con las pantallas del Karoo.
+ */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "es-w320dp-h533dp-hdpi")
+@Config(sdk = [34], qualifiers = "es-w256dp-h426dp-300dpi")
 class SettingsActivityTest {
     private val app = RuntimeEnvironment.getApplication()
+
+    /** Con el perfil del usuario, para que salgan los W y ppm. */
+    private val profile = Profile(ftp = 262, maxHeartRate = 195)
 
     /** Fuera del Karoo no existe su servicio; sin esto Robolectric finge una conexión vacía. */
     @Before
@@ -36,25 +42,16 @@ class SettingsActivityTest {
     }
 
     @Test
-    fun `se dibuja de dia`() = capture("ajustes_dia")
-
-    @Test
-    @Config(qualifiers = "+night")
-    fun `se dibuja de noche`() = capture("ajustes_noche")
-
-    @Test
-    fun `valores por defecto y volver`() {
-        val settings = GuardSettings(app)
-        settings.save(GuardConfig(flatPowerPercent = 70, sound = false, climbEnterGrade = 5.0))
-        assertEquals(70, settings.load().flatPowerPercent)
-
-        val activity = Robolectric.buildActivity(SettingsActivity::class.java).setup().get()
-        activity.findViewById<View>(R.id.defaults).performClick()
-        assertEquals(GuardConfig(), settings.load())
-
-        activity.findViewById<View>(R.id.back).performClick()
-        assertTrue(activity.isFinishing)
+    fun `cada pagina a la escala del Karoo`() {
+        SettingsPage.entries.forEach { capture("ajustes_${it.name.lowercase()}", it) }
+        capture("ajustes_burst_apagado", SettingsPage.BURST, GuardConfig(burstPercent = 0))
+        capture("ajustes_main_sin_perfil", SettingsPage.MAIN, profile = Profile())
+        capture("ajustes_main_pulso", SettingsPage.MAIN, GuardConfig(primary = Metric.HEART_RATE, secondary = Secondary.OFF))
     }
+
+    @Test
+    @Config(qualifiers = "es-w256dp-h1200dp-300dpi")
+    fun `pagina principal entera`() = capture("ajustes_main_entera", SettingsPage.MAIN)
 
     @Test
     fun `los ajustes se guardan y se leen igual`() {
@@ -75,15 +72,18 @@ class SettingsActivityTest {
         assertEquals(config, settings.load())
     }
 
-    /** Captura la pantalla entera, también lo que queda por debajo del desplazamiento. */
-    private fun capture(name: String) {
+    private fun capture(
+        name: String,
+        page: SettingsPage,
+        config: GuardConfig = GuardConfig(),
+        profile: Profile = this.profile,
+    ) {
         val activity = Robolectric.buildActivity(SettingsActivity::class.java).setup().get()
-        val scroll = activity.findViewById<View>(android.R.id.content).let { (it as android.view.ViewGroup).getChildAt(0) as ScrollView }
-        val content = scroll.getChildAt(0)
-        val bitmap = Bitmap.createBitmap(scroll.width, content.height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        canvas.drawColor(activity.getColor(R.color.background))
-        content.draw(canvas)
+        activity.setContent { SettingsScreen(config, profile, onChange = {}, onClose = {}, startPage = page) }
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+        val root = activity.window.decorView.findViewById<View>(android.R.id.content)
+        val bitmap = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
+        root.draw(Canvas(bitmap))
         val file = File("build/capturas/$name.png")
         file.parentFile?.mkdirs()
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
