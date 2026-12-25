@@ -1,7 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/field"
+<!-- La pantalla es una imagen. Encima, tres zonas invisibles con las mismas proporciones que las
+     franjas de GuardPainter (200, 200 y 241 de 641 px): solo la del medio, la métrica vigilada,
+     responde al toque. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:contentDescription="@string/field_name"
-    android:scaleType="fitXY" />
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/field"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/field_name"
+        android:scaleType="fitXY" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="200" />
+
+        <FrameLayout
+            android:id="@+id/tap_watch"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="200" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="241" />
+    </LinearLayout>
+</FrameLayout>

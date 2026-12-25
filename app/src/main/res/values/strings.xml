@@ -2,10 +2,29 @@
 <resources>
     <string name="app_name">Tempo Guard</string>
     <string name="field_name">Tempo Guard</string>
-    <string name="field_desc">Potencia o pulso frente al límite del terreno: verde, amarillo o rojo. En subida el límite sube y en bajada no avisa.</string>
+    <string name="field_desc">Pantalla completa: potencia y pulso frente al límite del terreno, pendiente, repecho, cadencia y tiempo en rojo. Toca dos veces el pulso para encender o apagar su aviso.</string>
     <string name="version">Versión %1$s</string>
 
     <string name="alert_detail">Más de %1$d s por encima del límite</string>
+
+    <!-- Pantalla de datos -->
+    <string name="screen_limit">LÍMITE</string>
+    <string name="screen_terrain">TERRENO</string>
+    <string name="screen_alert">AVISO</string>
+    <string name="screen_grade">Pendiente</string>
+    <string name="screen_burst">Repecho</string>
+    <string name="screen_cadence">Cadencia</string>
+    <string name="screen_average">MEDIA</string>
+    <string name="screen_red">En rojo</string>
+    <string name="screen_total">TOTAL</string>
+
+    <!-- Toque en la franja de la métrica vigilada -->
+    <string name="watch_name_heart_rate">pulso</string>
+    <string name="watch_name_power">potencia</string>
+    <string name="tap_again_off">Toca otra vez para apagar el aviso de %1$s</string>
+    <string name="tap_again_on">Toca otra vez para encender el aviso de %1$s</string>
+    <string name="watch_now_off">Aviso de %1$s apagado</string>
+    <string name="watch_now_on">Aviso de %1$s encendido</string>
 
     <!-- Ajustes: secciones -->
     <string name="section_metric">Métrica</string>

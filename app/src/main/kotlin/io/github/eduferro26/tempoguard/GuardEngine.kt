@@ -16,8 +16,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Vive en el servicio de la extensión: escucha pendiente, potencia, pulso, perfil y estado de la
- * grabación, se los pasa a [GuardModel] y lanza los avisos. El campo de datos solo lee [state].
+ * Vive en el servicio de la extensión: escucha pendiente, potencia, pulso, cadencia, perfil y estado
+ * de la grabación, se los pasa a [GuardModel] y lanza los avisos. El campo de datos lee [state] y,
+ * al tocar la franja de la métrica vigilada, llama a [onWatchTap].
  */
 class GuardEngine(
     private val context: Context,
@@ -27,6 +28,8 @@ class GuardEngine(
     private val model = GuardModel(settings.load())
     private val mutableState = MutableStateFlow(GuardState.EMPTY)
     private val consumers = mutableListOf<String>()
+    private var rideState: RideState? = null
+    private var firstTapAt: Long? = null
 
     /** Se guarda en un campo porque SharedPreferences solo lo referencia débilmente. */
     private val settingsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> update { config = settings.load() } }
@@ -38,13 +41,21 @@ class GuardEngine(
         consumers += stream(DataType.Type.ELEVATION_GRADE) { time, value -> if (value != null) onGrade(time, value) }
         consumers += stream(DataType.Type.SMOOTHED_3S_AVERAGE_POWER) { time, value -> onPower(time, value) }
         consumers += stream(DataType.Type.HEART_RATE) { time, value -> onHeartRate(time, value) }
+        consumers += stream(DataType.Type.CADENCE) { time, value -> onCadence(time, value) }
+        consumers += stream(DataType.Type.AVERAGE_CADENCE) { time, value -> onAverageCadence(time, value) }
         consumers +=
             karoo.addConsumer { user: UserProfile ->
                 update { profile = Profile(ftp = user.ftp, maxHeartRate = user.maxHr) }
             }
         consumers +=
             karoo.addConsumer { ride: RideState ->
-                update { recording = ride is RideState.Recording }
+                // Grabar desde parado es una actividad nueva; volver de una pausa, no.
+                val started = ride is RideState.Recording && (rideState == null || rideState is RideState.Idle)
+                rideState = ride
+                update {
+                    if (started) newRide()
+                    recording = ride is RideState.Recording
+                }
             }
     }
 
@@ -74,6 +85,41 @@ class GuardEngine(
         evaluation.alert?.let(::warn)
     }
 
+    /**
+     * Toque en la franja de la métrica vigilada. Hacen falta dos toques en menos de [CONFIRM_MS]: el
+     * primero solo avisa, para que un roce (guantes, lluvia, el timbre) no apague el aviso sin querer.
+     * Cambia el mismo ajuste que «Vigilar pulso» en la pantalla de ajustes.
+     */
+    fun onWatchTap() {
+        val now = SystemClock.elapsedRealtime()
+        val config = settings.load()
+        val watched = config.secondary == Secondary.SAFETY
+        val name = context.getString(if (config.primary == Metric.POWER) R.string.watch_name_heart_rate else R.string.watch_name_power)
+        val first = firstTapAt
+        if (first == null || now - first > CONFIRM_MS) {
+            firstTapAt = now
+            showTapMessage(context.getString(if (watched) R.string.tap_again_off else R.string.tap_again_on, name))
+            return
+        }
+        firstTapAt = null
+        settings.save(config.copy(secondary = if (watched) Secondary.OFF else Secondary.SAFETY))
+        showTapMessage(context.getString(if (watched) R.string.watch_now_off else R.string.watch_now_on, name))
+    }
+
+    private fun showTapMessage(title: String) {
+        karoo.dispatch(
+            InRideAlert(
+                id = TAP_ID,
+                icon = R.drawable.ic_guard,
+                title = title,
+                detail = null,
+                autoDismissMs = CONFIRM_MS,
+                backgroundColor = R.color.tap_background,
+                textColor = R.color.alert_text,
+            ),
+        )
+    }
+
     private fun warn(alert: Alert) {
         karoo.dispatch(
             InRideAlert(
@@ -92,6 +138,10 @@ class GuardEngine(
     private companion object {
         const val ALERT_ID = "tempo-guard"
         const val ALERT_MS = 6_000L
+        const val TAP_ID = "tempo-guard-toque"
+
+        /** Tiempo para el segundo toque; también lo que dura el mensaje. */
+        const val CONFIRM_MS = 3_000L
         val BEEPS =
             listOf(
                 PlayBeepPattern.Tone(frequency = 2_000, durationMs = 150),

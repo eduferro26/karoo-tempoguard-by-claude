@@ -6,60 +6,82 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
-/** Dibuja el campo con el motor gráfico real de Android y guarda las imágenes en build/capturas. */
+/** Dibuja la pantalla de datos con el motor gráfico real de Android y guarda las imágenes en build/capturas. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "es")
 class GuardPainterTest {
-    private val painter = GuardPainter()
-    private val power = Reading(Metric.POWER, 212, 215, Status.NEAR)
-    private val heartRate = Reading(Metric.HEART_RATE, 158, 168, Status.OK)
+    private val painter = GuardPainter(RuntimeEnvironment.getApplication())
+    private val dentro = GuardState.PREVIEW
+    private val pasado =
+        dentro.copy(
+            primary = Reading(Metric.POWER, 224, 215, Status.OVER),
+            status = Status.OVER,
+            burstLeft = 0,
+            redSeconds = 8,
+            totalRedSeconds = 222,
+        )
 
     private val states =
         mapOf(
-            "amarillo" to GuardState.PREVIEW,
-            "verde" to GuardState(Terrain.FLAT, power.copy(value = 180, limit = 199, status = Status.OK), heartRate.copy(limit = 156), Status.OK),
-            "rojo" to GuardState(Terrain.CLIMB, power.copy(value = 224, status = Status.OVER), heartRate, Status.OVER),
-            "freno" to GuardState(Terrain.CLIMB, power, heartRate.copy(value = 172, status = Status.OVER), Status.OVER),
-            "bajada" to
-                GuardState(
-                    Terrain.DESCENT,
-                    Reading(Metric.POWER, 40, null, Status.DESCENT),
-                    Reading(Metric.HEART_RATE, 121, null, Status.DESCENT),
-                    Status.DESCENT,
+            "dentro" to dentro,
+            "pasado" to pasado,
+            "pulso_off" to dentro.copy(watched = false),
+            "pulso_pasado_off" to dentro.copy(watched = false, secondary = Reading(Metric.HEART_RATE, 175, 168, Status.OVER)),
+            "pulso_pasado_on" to
+                dentro.copy(secondary = Reading(Metric.HEART_RATE, 175, 168, Status.OVER), status = Status.OVER, redSeconds = 4),
+            "llano_verde" to
+                dentro.copy(
+                    terrain = Terrain.FLAT,
+                    primary = Reading(Metric.POWER, 180, 199, Status.OK),
+                    secondary = Reading(Metric.HEART_RATE, 130, 156, Status.OK),
+                    status = Status.OK,
+                    grade = 0.8,
                 ),
-            "solo_pulso" to GuardState(Terrain.FLAT, Reading(Metric.HEART_RATE, 150, 156, Status.NEAR), null, Status.NEAR),
-            "sin_datos" to GuardState(Terrain.FLAT, power.copy(value = null, limit = 199, status = Status.NO_DATA), null, Status.NO_DATA),
+            "bajada" to
+                dentro.copy(
+                    terrain = Terrain.DESCENT,
+                    primary = Reading(Metric.POWER, 40, null, Status.DESCENT),
+                    secondary = Reading(Metric.HEART_RATE, 121, null, Status.DESCENT),
+                    status = Status.DESCENT,
+                    grade = -6.4,
+                ),
+            "solo_pulso" to dentro.copy(primary = Reading(Metric.HEART_RATE, 150, 156, Status.NEAR), secondary = null),
+            "sin_datos" to GuardState.EMPTY.copy(primary = Reading(Metric.POWER, null, 199, Status.NO_DATA)),
             "sin_perfil" to GuardState.EMPTY,
+            "total_largo" to pasado.copy(totalRedSeconds = 3_822, redSeconds = 125),
         )
 
     @Test
-    fun `celda grande de dia y de noche`() {
+    fun `pagina entera de dia y de noche`() {
         states.forEach { (name, state) ->
-            val day = save("grande_${name}_dia", state, false, 480, 200, twoLines = true)
-            val night = save("grande_${name}_noche", state, true, 480, 200, twoLines = true)
+            val day = save("pantalla_${name}_dia", state, false, 480, 641)
+            val night = save("pantalla_${name}_noche", state, true, 480, 641)
             assertNotEquals(name, day.getPixel(2, 2), night.getPixel(2, 2))
         }
     }
 
     @Test
-    fun `celdas pequenas solo con la primera linea`() {
-        states.forEach { (name, state) ->
-            save("ancha_${name}_dia", state, false, 480, 133, twoLines = false)
-            save("media_${name}_noche", state, true, 240, 133, twoLines = false)
-        }
+    fun `en una celda pequena se escala`() {
+        save("pantalla_celda_dia", dentro, false, 480, 200)
     }
 
     @Test
-    fun `el color sigue al estado`() {
-        val colors = Status.entries.map { FieldColors.of(it, night = false).background }.toSet()
-        assertEquals(Status.entries.size, colors.size)
-        val red = save("color_rojo", states.getValue("rojo"), false, 100, 50, twoLines = false)
-        assertEquals(FieldColors.of(Status.OVER, night = false).background, red.getPixel(1, 1))
+    fun `fondo del estilo franjas`() {
+        val day = save("fondo_dia", dentro, false, 48, 64)
+        assertEquals(GuardTheme.DAY.background, day.getPixel(1, 1))
+    }
+
+    @Test
+    fun `duracion del total en rojo`() {
+        assertEquals("0:00", GuardPainter.duration(0))
+        assertEquals("3:42", GuardPainter.duration(222))
+        assertEquals("1:03:42", GuardPainter.duration(3_822))
     }
 
     private fun save(
@@ -68,9 +90,8 @@ class GuardPainterTest {
         night: Boolean,
         width: Int,
         height: Int,
-        twoLines: Boolean,
     ): Bitmap {
-        val bitmap = painter.render(state, night, width, height, twoLines)
+        val bitmap = painter.render(state, night, width, height)
         val file = File("build/capturas/$name.png")
         file.parentFile?.mkdirs()
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }

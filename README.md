@@ -14,9 +14,12 @@ Extensión para el Hammerhead Karoo que te avisa cuando vas por encima de tu rit
 
   Con un FTP de 262 W y una FC máx. de 195 salen 199 / 215 W y 156 / 168 ppm.
 - **Repechos.** En subida puedes pasarte hasta un 5 % (215 → 225 W) durante 30 s seguidos sin que cuente como rojo.
-- **Vigilar la otra métrica.** Si la principal es la potencia, el pulso se muestra debajo y, si pasa su propio límite, también pone el campo en rojo y avisa (y al revés). Se puede apagar.
+- **Vigilar la otra métrica.** Si la principal es la potencia, el pulso también tiene su límite y, si lo pasa, avisa (y al revés). Se puede apagar desde los ajustes o tocando dos veces su franja en la pantalla.
 - **Sin potenciómetro** (o si deja de dar datos durante 5 s), pasa solo al pulso.
-- **Campo de datos.** En una celda grande, `212 / 215 W · SUBIDA` y, debajo, la métrica secundaria; en una pequeña, solo la primera línea. Verde dentro del límite, amarillo desde el 95 % del límite, rojo por encima y gris en bajada.
+- **Pantalla de datos.** Ocupa una página entera, con el estilo Franjas de [Karoo Screens](https://github.com/eduferro26/karoo-screens-by-claude):
+  - **Arriba, la métrica principal:** el número grande, su límite a la izquierda y el terreno a la derecha. Debajo, una barra verde, naranja y roja con el % del límite. Si te pasas, el número se pone rojo.
+  - **Debajo, la vigilada:** igual, con **AVISO ON/OFF** a la derecha. Sin vigilar, la barra va en gris.
+  - **Abajo:** pendiente, repecho que queda, cadencia con su media, y segundos seguidos en rojo con el total de la actividad.
 - **Aviso.** Si sigues en rojo 15 s mientras grabas la actividad, sale un aviso del tipo «Afloja: 224 / 215 W en subida» y suena un pitido doble. No se repite hasta que salgas del rojo.
 
 ## Instalar
@@ -24,7 +27,7 @@ Extensión para el Hammerhead Karoo que te avisa cuando vas por encima de tu rit
 1. Abre en el móvil el enlace de la última versión y compártelo con la app Hammerhead Companion:
    `https://github.com/eduferro26/karoo-tempoguard-by-claude/releases/latest/download/karoo-tempoguard.apk`
 2. Comprueba que tu perfil del Karoo tiene el FTP y la FC máxima.
-3. En el Karoo, edita un perfil y añade el campo **Tempo Guard** a una página. Mejor en una celda que ocupe al menos un cuarto de la altura, para que se vea también la segunda línea.
+3. En el Karoo, edita un perfil, añade una página y pon el campo **Tempo Guard** ocupándola entera.
 
 El Karoo avisa de las versiones nuevas por sí solo.
 
@@ -39,6 +42,12 @@ Abre **Tempo Guard** desde el menú de apps del Karoo. La pantalla sigue el aspe
 
 Los números se escriben en un recuadro con el teclado numérico, como la FC máxima en los ajustes del Karoo; debajo se indica entre qué valores puede estar cada uno. **Restablecer configuración** vuelve a los valores de la tabla de arriba.
 
+## Encender o apagar el aviso en marcha
+
+Toca **dos veces** la franja de la métrica vigilada (la segunda). Al primer toque sale «Toca otra vez para apagar el aviso de pulso»; si vuelves a tocar en menos de 3 s, cambia y lo confirma. Así un roce, con guantes, con lluvia o con el timbre de dos dedos, no lo apaga sin querer. Es el mismo ajuste que **Vigilar pulso** en los ajustes.
+
+El SDK del Karoo no tiene un evento de toque para los campos: la franja lleva un `PendingIntent` de Android, que el Karoo 3 entrega al tocarla.
+
 ## Cómo está organizado
 
 | Archivo | Qué contiene |
@@ -46,13 +55,15 @@ Los números se escriben en un recuadro con el teclado numérico, como la FC má
 | `GuardModel.kt` | La lógica, sin Android: terreno, límites, colores y cuándo avisar |
 | `GuardEngine.kt` | Escucha los datos del Karoo, se los pasa al modelo y lanza los avisos |
 | `GuardExtension.kt` | El servicio que arranca el Karoo y mantiene vivo el motor |
-| `GuardDataType.kt` | El campo de datos y su dibujo |
+| `GuardDataType.kt` | La pantalla de datos, su dibujo y el toque en la franja vigilada |
 | `GuardSettings.kt` | Guarda y lee los ajustes |
 | `SettingsActivity.kt` | La pantalla de ajustes |
 | `KarooComponents.kt` | Colores y piezas de las pantallas del Karoo (título, filas, selector, deslizador, volver), las mismas que en Karoo LightControl |
 
-Los tests comprueban el modelo (histéresis, retraso del aviso, cambio a pulso, bajada, repechos) y dibujan el campo de día y de noche y cada página de ajustes a la escala del Karoo; las imágenes quedan en `app/build/capturas` y en el artefacto `capturas` de cada compilación.
+Los tests comprueban el modelo (histéresis, retraso del aviso, cambio a pulso, bajada, repechos, tiempo en rojo) y dibujan la pantalla de datos de día y de noche y cada página de ajustes a la escala del Karoo; las imágenes quedan en `app/build/capturas` y en el artefacto `capturas` de cada compilación.
 
 Cada push a la rama por defecto publica una versión con `karoo-tempoguard.apk` y el `manifest.json` que lee el Karoo para actualizar.
 
 La clave `app/sideload.keystore` es pública a propósito: solo sirve para que cada versión se instale encima de la anterior.
+
+La letra de la pantalla de datos es [Barlow Semi Condensed](https://github.com/jpt/barlow) (licencia OFL, en `docs/LICENSE-barlow-semi-condensed`), la misma que las franjas de Karoo Screens.

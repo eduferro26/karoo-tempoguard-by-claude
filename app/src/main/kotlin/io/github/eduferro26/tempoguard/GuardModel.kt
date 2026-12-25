@@ -16,10 +16,12 @@ enum class Metric(val unit: String) {
     HEART_RATE("ppm"),
 }
 
-/** Qué hace la métrica que no es la principal. */
+/** Qué hace la métrica que no es la principal; se muestra siempre. */
 enum class Secondary {
-    /** Se muestra debajo y, si pasa su límite, también pone el campo en rojo. */
+    /** Vigilada: si pasa su límite, también pone el campo en rojo y avisa. */
     SAFETY,
+
+    /** Solo se muestra, en gris. */
     OFF,
 }
 
@@ -84,6 +86,20 @@ data class GuardState(
     val primary: Reading?,
     val secondary: Reading?,
     val status: Status,
+    /** Si la secundaria se vigila (cuenta para el color y el aviso) o solo se muestra. */
+    val watched: Boolean = true,
+    /** Pendiente suavizada, en %. */
+    val grade: Double? = null,
+    /** Segundos de repecho que quedan; null si la tolerancia está apagada. */
+    val burstLeft: Int? = null,
+    /** Segundos seguidos en rojo ahora mismo. */
+    val redSeconds: Int = 0,
+    /** Segundos en rojo acumulados en la actividad que se graba. */
+    val totalRedSeconds: Int = 0,
+    val cadence: Int? = null,
+    val averageCadence: Int? = null,
+    /** Desde qué % del límite es amarillo; la barra de estado lo necesita para situar el valor. */
+    val warningPercent: Int = 95,
 ) {
     /** Primera línea del campo: «212 / 215 W · SUBIDA». */
     fun headline(): String = "${primary?.text() ?: "Sin perfil"} · ${terrain.label}"
@@ -101,6 +117,11 @@ data class GuardState(
                 primary = Reading(Metric.POWER, 212, 215, Status.NEAR),
                 secondary = Reading(Metric.HEART_RATE, 158, 168, Status.OK),
                 status = Status.NEAR,
+                grade = 5.8,
+                burstLeft = 30,
+                totalRedSeconds = 214,
+                cadence = 88,
+                averageCadence = 85,
             )
     }
 }
@@ -135,9 +156,20 @@ class GuardModel(
     private var pendingSince = 0L
     private var power: Sample? = null
     private var heartRate: Sample? = null
+    private var cadence: Sample? = null
+    private var averageCadence: Sample? = null
+    private var grade: Double? = null
     private var burstSince: Long? = null
     private var redSince: Long? = null
     private var alerted = false
+    private var overSince: Long? = null
+    private var totalRedMs = 0L
+    private var lastEvaluation: Long? = null
+
+    /** Al empezar una actividad nueva: el total en rojo vuelve a 0. */
+    fun newRide() {
+        totalRedMs = 0
+    }
 
     /** Pendiente instantánea del Karoo, en %. */
     fun onGrade(
@@ -146,7 +178,9 @@ class GuardModel(
     ) {
         grades.addLast(Sample(time, grade))
         while (grades.size > 1 && time - grades.first().time >= config.smoothingSeconds * 1000L) grades.removeFirst()
-        updateTerrain(time, grades.map { it.value }.average())
+        val smoothed = grades.map { it.value }.average()
+        this.grade = smoothed
+        updateTerrain(time, smoothed)
     }
 
     /** Media de 3 s de potencia; null si el sensor no da dato. */
@@ -162,6 +196,20 @@ class GuardModel(
         bpm: Double?,
     ) {
         if (bpm != null) heartRate = Sample(time, bpm)
+    }
+
+    fun onCadence(
+        time: Long,
+        rpm: Double?,
+    ) {
+        if (rpm != null) cadence = Sample(time, rpm)
+    }
+
+    fun onAverageCadence(
+        time: Long,
+        rpm: Double?,
+    ) {
+        if (rpm != null) averageCadence = Sample(time, rpm)
     }
 
     private fun updateTerrain(
@@ -198,17 +246,53 @@ class GuardModel(
 
         val primary = reading(primaryMetric, time, tolerant = true)
         if (primary?.status != Status.OVER && primary?.status != Status.NEAR) burstSince = null
-        val secondary =
-            if (config.secondary == Secondary.OFF) null else reading(secondaryMetric, time, tolerant = false)?.takeIf { it.value != null }
+        // La secundaria se muestra siempre; solo cuenta para el color y el aviso si se vigila.
+        val watched = config.secondary == Secondary.SAFETY
+        val secondary = reading(secondaryMetric, time, tolerant = false)?.takeIf { it.value != null }
 
         val status =
             when {
                 terrain == Terrain.DESCENT -> Status.DESCENT
-                secondary?.status == Status.OVER -> Status.OVER
+                watched && secondary?.status == Status.OVER -> Status.OVER
                 else -> primary?.status ?: Status.NO_DATA
             }
-        val state = GuardState(terrain, primary, secondary, status)
+        countRed(time, status)
+        val state =
+            GuardState(
+                terrain = terrain,
+                primary = primary,
+                secondary = secondary,
+                status = status,
+                watched = watched,
+                grade = grade,
+                burstLeft = burstLeft(time),
+                redSeconds = overSince?.let { ((time - it) / 1000).toInt() } ?: 0,
+                totalRedSeconds = (totalRedMs / 1000).toInt(),
+                cadence = cadence?.takeIf { it.isFresh(time) }?.value?.roundToInt(),
+                averageCadence = averageCadence?.value?.roundToInt(),
+                warningPercent = config.warningPercent,
+            )
         return Evaluation(state, checkAlert(time, state))
+    }
+
+    /** Racha actual en rojo y total de la actividad (este, solo mientras se graba). */
+    private fun countRed(
+        time: Long,
+        status: Status,
+    ) {
+        val over = status == Status.OVER
+        if (!over) overSince = null else if (overSince == null) overSince = time
+        val previous = lastEvaluation
+        // Un hueco largo sin datos no cuenta entero: como mucho lo que tarda un dato en darse por perdido.
+        if (over && recording && previous != null) totalRedMs += (time - previous).coerceIn(0, STALE_MS)
+        lastEvaluation = time
+    }
+
+    /** Lo que queda de la tolerancia de repecho; entera mientras no se esté gastando. */
+    private fun burstLeft(time: Long): Int? {
+        if (config.burstPercent <= 0 || config.burstSeconds <= 0) return null
+        val used = burstSince?.let { ((time - it) / 1000).toInt() } ?: 0
+        return (config.burstSeconds - used).coerceAtLeast(0)
     }
 
     private fun checkAlert(
@@ -227,7 +311,7 @@ class GuardModel(
         val since = redSince ?: time.also { redSince = it }
         if (alerted || time - since < config.alertDelaySeconds * 1000L) return null
         alerted = true
-        val culprit = state.primary?.takeIf { it.status == Status.OVER } ?: state.secondary ?: return null
+        val culprit = state.primary?.takeIf { it.status == Status.OVER } ?: state.secondary?.takeIf { state.watched } ?: return null
         return Alert(culprit, state.terrain)
     }
 

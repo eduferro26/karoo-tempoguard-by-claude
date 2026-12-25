@@ -149,11 +149,58 @@ class GuardModelTest {
     }
 
     @Test
-    fun `secundaria desactivada`() {
+    fun `secundaria sin vigilar se muestra pero no cuenta`() {
         model.config = model.config.copy(secondary = Secondary.OFF)
         val state = ride(1, watts = 150.0, bpm = 190.0).state
-        assertNull(state.secondary)
+        assertEquals(190, state.secondary?.value)
+        assertEquals(Status.OVER, state.secondary?.status)
+        assertEquals(false, state.watched)
         assertEquals(Status.OK, state.status)
+        model.recording = true
+        assertNull(ride(30, watts = 150.0, bpm = 190.0).alert)
+    }
+
+    @Test
+    fun `segundos seguidos en rojo`() {
+        assertEquals(0, ride(5).state.redSeconds)
+        assertEquals(8, ride(9, watts = 230.0).state.redSeconds)
+        assertEquals(0, ride(1).state.redSeconds)
+    }
+
+    @Test
+    fun `total en rojo solo mientras se graba y a cero en una actividad nueva`() {
+        assertEquals(0, ride(10, watts = 230.0).state.totalRedSeconds)
+        model.recording = true
+        assertEquals(10, ride(10, watts = 230.0).state.totalRedSeconds)
+        assertEquals(10, ride(5).state.totalRedSeconds)
+        assertEquals(13, ride(3, watts = 230.0).state.totalRedSeconds)
+        model.newRide()
+        assertEquals(0, ride(1).state.totalRedSeconds)
+    }
+
+    @Test
+    fun `repecho que queda`() {
+        climb()
+        assertEquals(30, ride(1, grade = 6.0, watts = 200.0).state.burstLeft)
+        assertEquals(21, ride(10, grade = 6.0, watts = 225.0).state.burstLeft)
+        assertEquals(0, ride(30, grade = 6.0, watts = 225.0).state.burstLeft)
+        assertEquals(30, ride(1, grade = 6.0, watts = 200.0).state.burstLeft)
+        model.config = model.config.copy(burstPercent = 0)
+        assertNull(ride(1, grade = 6.0).state.burstLeft)
+    }
+
+    @Test
+    fun `cadencia y su media`() {
+        time += 1_000
+        model.onCadence(time, 88.0)
+        model.onAverageCadence(time, 85.4)
+        val state = model.evaluate(time).state
+        assertEquals(88, state.cadence)
+        assertEquals(85, state.averageCadence)
+        // Sin datos de cadencia durante más de 5 s, deja de mostrarla; la media se queda.
+        val later = ride(6).state
+        assertNull(later.cadence)
+        assertEquals(85, later.averageCadence)
     }
 
     @Test

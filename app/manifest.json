@@ -7,5 +7,5 @@
     "latestVersionCode": 1,
     "developer": "eduferro26",
     "description": "Avisa cuando te pasas de potencia o pulso, con un límite para el llano y otro para las subidas.",
-    "releaseNotes": "Ajustes: cada recuadro numérico va con su texto debajo."
+    "releaseNotes": "Pantalla de datos nueva con el estilo Franjas: potencia, pulso, pendiente, repecho, cadencia y tiempo en rojo. Dos toques en el pulso encienden o apagan su aviso."
 }

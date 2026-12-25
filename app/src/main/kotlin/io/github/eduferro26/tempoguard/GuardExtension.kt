@@ -8,7 +8,7 @@ class GuardExtension : KarooExtension(EXTENSION_ID, BuildConfig.VERSION_NAME) {
     private val karoo by lazy { KarooSystemService(applicationContext) }
     private val engine by lazy { GuardEngine(applicationContext, karoo) }
 
-    override val types by lazy { listOf(GuardDataType(engine.state, extension)) }
+    override val types by lazy { listOf(GuardDataType(engine.state, extension, engine::onWatchTap)) }
 
     override fun onCreate() {
         super.onCreate()

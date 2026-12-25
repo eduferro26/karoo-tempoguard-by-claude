@@ -3,6 +3,8 @@
     <!-- Colores del aviso en ruta (InRideAlert los pide como recursos). -->
     <color name="alert_background">#C8102E</color>
     <color name="alert_text">#FFFFFF</color>
+    <!-- Mensajes del toque en la pantalla: neutros, para no confundirlos con el aviso rojo. -->
+    <color name="tap_background">#333333</color>
 
     <!-- Las pantallas de ajustes del Karoo son siempre claras; el resto lo pinta Compose. -->
     <style name="Theme.Guard" parent="android:Theme.Material.Light.NoActionBar">
