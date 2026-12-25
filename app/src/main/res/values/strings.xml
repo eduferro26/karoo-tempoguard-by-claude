@@ -62,6 +62,17 @@
     <string name="alert_delay_desc">Avisa si sigues en rojo %1$d s seguidos, solo mientras grabas la actividad.</string>
     <string name="sound">Sonido</string>
 
+    <!-- Recuadros numéricos: unidad debajo de la etiqueta y límites -->
+    <string name="unit_grade">% de pendiente</string>
+    <string name="unit_descent">% cuesta abajo</string>
+    <string name="unit_seconds">segundos</string>
+    <string name="unit_seconds_red">segundos en rojo</string>
+    <string name="unit_ftp">% del FTP</string>
+    <string name="unit_max_hr">% de la FC máx.</string>
+    <string name="unit_over_limit">% sobre el límite</string>
+    <string name="unit_of_limit">% del límite</string>
+    <string name="range_hint">Entre %1$s y %2$s %3$s.</string>
+
     <!-- Gestionar -->
     <string name="reset">Restablecer configuración</string>
     <string name="reset_confirm">Pulsa otra vez para restablecer</string>

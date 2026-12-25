@@ -37,7 +37,7 @@ Abre **Tempo Guard** desde el menú de apps del Karoo. La pantalla sigue el aspe
 - **Límites**: % del FTP y de la FC máx. en llano y en subida, con los W y ppm que suponen según tu perfil, y el repecho (margen y duración).
 - **Avisos**: desde qué % del límite se pone amarillo, cuántos segundos en rojo antes de avisar y si suena.
 
-Los números se cambian con un deslizador como el del brillo del Karoo. **Restablecer configuración** vuelve a los valores de la tabla de arriba.
+Los números se escriben en un recuadro con el teclado numérico, como la FC máxima en los ajustes del Karoo; debajo se indica entre qué valores puede estar cada uno. **Restablecer configuración** vuelve a los valores de la tabla de arriba.
 
 ## Cómo está organizado
 

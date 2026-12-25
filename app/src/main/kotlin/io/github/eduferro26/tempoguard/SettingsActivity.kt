@@ -30,7 +30,6 @@ import androidx.compose.material.icons.outlined.Whatshot
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -260,11 +259,16 @@ private fun ClimbEnterPage(
     config: GuardConfig,
     onChange: (GuardConfig) -> Unit,
 ) {
-    val title = stringResource(R.string.climb_enter)
-    KarooPage(title) {
-        StepSetting(title, Icons.AutoMirrored.Outlined.TrendingUp, config.climbEnterGrade, 1.0..10.0, 0.5, {
-            stringResource(R.string.climb_enter_desc, grade(it), config.terrainSeconds)
-        }) { onChange(config.copy(climbEnterGrade = it, climbExitGrade = minOf(config.climbExitGrade, it))) }
+    val range = 1.0..10.0
+    KarooPage(stringResource(R.string.climb_enter)) {
+        KarooNumberBlock {
+            NumberRow(stringResource(R.string.climb_enter), stringResource(R.string.unit_grade), config.climbEnterGrade, range, 0.5) {
+                onChange(config.copy(climbEnterGrade = it, climbExitGrade = minOf(config.climbExitGrade, it)))
+            }
+        }
+        KarooDescription(
+            stringResource(R.string.climb_enter_desc, grade(config.climbEnterGrade), config.terrainSeconds) + " " + rangeHint(range, "%"),
+        )
     }
 }
 
@@ -273,12 +277,17 @@ private fun ClimbExitPage(
     config: GuardConfig,
     onChange: (GuardConfig) -> Unit,
 ) {
-    val title = stringResource(R.string.climb_exit)
-    KarooPage(title) {
-        // Ligado a la entrada: la salida nunca queda por encima.
-        StepSetting(title, Icons.AutoMirrored.Outlined.TrendingFlat, config.climbExitGrade, 0.0..config.climbEnterGrade, 0.5, {
-            stringResource(R.string.climb_exit_desc, grade(it), config.terrainSeconds)
-        }) { onChange(config.copy(climbExitGrade = it)) }
+    // Ligado a la entrada: la salida nunca queda por encima.
+    val range = 0.0..config.climbEnterGrade
+    KarooPage(stringResource(R.string.climb_exit)) {
+        KarooNumberBlock {
+            NumberRow(stringResource(R.string.climb_exit), stringResource(R.string.unit_grade), config.climbExitGrade, range, 0.5) {
+                onChange(config.copy(climbExitGrade = it))
+            }
+        }
+        KarooDescription(
+            stringResource(R.string.climb_exit_desc, grade(config.climbExitGrade), config.terrainSeconds) + " " + rangeHint(range, "%"),
+        )
     }
 }
 
@@ -287,11 +296,17 @@ private fun DescentPage(
     config: GuardConfig,
     onChange: (GuardConfig) -> Unit,
 ) {
-    val title = stringResource(R.string.descent)
-    KarooPage(title) {
-        StepSetting(title, Icons.AutoMirrored.Outlined.TrendingDown, config.descentGrade, -10.0..0.0, 0.5, {
-            stringResource(R.string.descent_desc, grade(it), config.terrainSeconds)
-        }) { onChange(config.copy(descentGrade = it)) }
+    // Se escribe en positivo (3) y se guarda en negativo (−3): el teclado numérico no tiene signo.
+    val range = 0.0..10.0
+    KarooPage(stringResource(R.string.descent)) {
+        KarooNumberBlock {
+            NumberRow(stringResource(R.string.descent), stringResource(R.string.unit_descent), -config.descentGrade, range, 0.5) {
+                onChange(config.copy(descentGrade = -it))
+            }
+        }
+        KarooDescription(
+            stringResource(R.string.descent_desc, grade(config.descentGrade), config.terrainSeconds) + " " + rangeHint(range, "%"),
+        )
     }
 }
 
@@ -300,11 +315,14 @@ private fun TerrainTimePage(
     config: GuardConfig,
     onChange: (GuardConfig) -> Unit,
 ) {
-    val title = stringResource(R.string.terrain_time)
-    KarooPage(title) {
-        StepSetting(title, Icons.Outlined.Timer, config.terrainSeconds.toDouble(), 5.0..60.0, 5.0, {
-            stringResource(R.string.terrain_time_desc, it.roundToInt())
-        }) { onChange(config.copy(terrainSeconds = it.roundToInt())) }
+    val range = 5.0..60.0
+    KarooPage(stringResource(R.string.terrain_time)) {
+        KarooNumberBlock {
+            NumberRow(stringResource(R.string.terrain_time), stringResource(R.string.unit_seconds), config.terrainSeconds.toDouble(), range, 1.0) {
+                onChange(config.copy(terrainSeconds = it.roundToInt()))
+            }
+        }
+        KarooDescription(stringResource(R.string.terrain_time_desc, config.terrainSeconds) + " " + rangeHint(range, "s"))
     }
 }
 
@@ -318,20 +336,21 @@ private fun LimitsPage(
 ) {
     val powerPercent = if (climb) config.climbPowerPercent else config.flatPowerPercent
     val heartRatePercent = if (climb) config.climbHeartRatePercent else config.flatHeartRatePercent
+    val powerRange = 50.0..120.0
+    val heartRateRange = 50.0..100.0
     KarooPage(title) {
-        StepSetting(stringResource(R.string.power), Icons.Outlined.Bolt, powerPercent.toDouble(), 50.0..120.0, 1.0, {
-            powerDescription(it.roundToInt(), profile)
-        }) {
-            val value = it.roundToInt()
-            onChange(if (climb) config.copy(climbPowerPercent = value) else config.copy(flatPowerPercent = value))
+        KarooNumberBlock {
+            NumberRow(stringResource(R.string.power), stringResource(R.string.unit_ftp), powerPercent.toDouble(), powerRange, 1.0) {
+                val value = it.roundToInt()
+                onChange(if (climb) config.copy(climbPowerPercent = value) else config.copy(flatPowerPercent = value))
+            }
+            NumberRow(stringResource(R.string.heart_rate), stringResource(R.string.unit_max_hr), heartRatePercent.toDouble(), heartRateRange, 1.0) {
+                val value = it.roundToInt()
+                onChange(if (climb) config.copy(climbHeartRatePercent = value) else config.copy(flatHeartRatePercent = value))
+            }
         }
-        KarooInsetDivider()
-        StepSetting(stringResource(R.string.heart_rate), Icons.Outlined.FavoriteBorder, heartRatePercent.toDouble(), 50.0..100.0, 1.0, {
-            heartRateDescription(it.roundToInt(), profile)
-        }) {
-            val value = it.roundToInt()
-            onChange(if (climb) config.copy(climbHeartRatePercent = value) else config.copy(flatHeartRatePercent = value))
-        }
+        KarooDescription(powerDescription(powerPercent, profile) + " " + rangeHint(powerRange, "%"))
+        KarooDescription(heartRateDescription(heartRatePercent, profile) + " " + rangeHint(heartRateRange, "%"))
     }
 }
 
@@ -343,6 +362,8 @@ private fun BurstPage(
 ) {
     val title = stringResource(R.string.burst)
     val defaults = GuardConfig()
+    val marginRange = 1.0..15.0
+    val durationRange = 5.0..120.0
     KarooPage(title) {
         KarooHeading(title, Icons.Outlined.Whatshot)
         KarooOnOff(config.burstOn) { on ->
@@ -359,14 +380,16 @@ private fun BurstPage(
         }
         KarooDescription(stringResource(R.string.burst_desc))
         if (config.burstOn) {
-            KarooInsetDivider()
-            StepSetting(stringResource(R.string.burst_margin), Icons.Outlined.Bolt, config.burstPercent.toDouble(), 1.0..15.0, 1.0, {
-                burstDescription(it.roundToInt(), config, profile)
-            }) { onChange(config.copy(burstPercent = it.roundToInt())) }
-            KarooInsetDivider()
-            StepSetting(stringResource(R.string.burst_duration), Icons.Outlined.Timer, config.burstSeconds.toDouble(), 5.0..120.0, 5.0, {
-                stringResource(R.string.burst_duration_desc, it.roundToInt())
-            }) { onChange(config.copy(burstSeconds = it.roundToInt())) }
+            KarooNumberBlock {
+                NumberRow(stringResource(R.string.burst_margin), stringResource(R.string.unit_over_limit), config.burstPercent.toDouble(), marginRange, 1.0) {
+                    onChange(config.copy(burstPercent = it.roundToInt()))
+                }
+                NumberRow(stringResource(R.string.burst_duration), stringResource(R.string.unit_seconds), config.burstSeconds.toDouble(), durationRange, 1.0) {
+                    onChange(config.copy(burstSeconds = it.roundToInt()))
+                }
+            }
+            KarooDescription(burstDescription(config.burstPercent, config, profile) + " " + rangeHint(marginRange, "%"))
+            KarooDescription(stringResource(R.string.burst_duration_desc, config.burstSeconds) + " " + rangeHint(durationRange, "s"))
         }
     }
 }
@@ -376,11 +399,14 @@ private fun WarningPage(
     config: GuardConfig,
     onChange: (GuardConfig) -> Unit,
 ) {
-    val title = stringResource(R.string.warning)
-    KarooPage(title) {
-        StepSetting(title, Icons.Outlined.WarningAmber, config.warningPercent.toDouble(), 80.0..99.0, 1.0, {
-            stringResource(R.string.warning_desc, it.roundToInt())
-        }) { onChange(config.copy(warningPercent = it.roundToInt())) }
+    val range = 80.0..99.0
+    KarooPage(stringResource(R.string.warning)) {
+        KarooNumberBlock {
+            NumberRow(stringResource(R.string.warning), stringResource(R.string.unit_of_limit), config.warningPercent.toDouble(), range, 1.0) {
+                onChange(config.copy(warningPercent = it.roundToInt()))
+            }
+        }
+        KarooDescription(stringResource(R.string.warning_desc, config.warningPercent) + " " + rangeHint(range, "%"))
     }
 }
 
@@ -389,11 +415,14 @@ private fun AlertDelayPage(
     config: GuardConfig,
     onChange: (GuardConfig) -> Unit,
 ) {
-    val title = stringResource(R.string.alert_delay)
-    KarooPage(title) {
-        StepSetting(title, Icons.Outlined.NotificationsNone, config.alertDelaySeconds.toDouble(), 0.0..60.0, 5.0, {
-            stringResource(R.string.alert_delay_desc, it.roundToInt())
-        }) { onChange(config.copy(alertDelaySeconds = it.roundToInt())) }
+    val range = 0.0..60.0
+    KarooPage(stringResource(R.string.alert_delay)) {
+        KarooNumberBlock {
+            NumberRow(stringResource(R.string.alert_delay), stringResource(R.string.unit_seconds_red), config.alertDelaySeconds.toDouble(), range, 1.0) {
+                onChange(config.copy(alertDelaySeconds = it.roundToInt()))
+            }
+        }
+        KarooDescription(stringResource(R.string.alert_delay_desc, config.alertDelaySeconds) + " " + rangeHint(range, "s"))
     }
 }
 
@@ -418,34 +447,40 @@ private fun KarooPage(
 }
 
 /**
- * Encabezado, deslizador del Karoo y descripción con el valor. El deslizador va a saltos de [step]
- * y el valor se guarda al soltar.
+ * Fila con recuadro numérico. Lo escrito se ajusta al paso [step] y a [range] (200 % pasa a 120 %),
+ * se guarda y el recuadro muestra el valor ya ajustado.
  */
 @Composable
-private fun StepSetting(
-    title: String,
-    icon: ImageVector,
+private fun NumberRow(
+    label: String,
+    unit: String,
     value: Double,
     range: ClosedFloatingPointRange<Double>,
     step: Double,
-    description: @Composable (Double) -> String,
     onSave: (Double) -> Unit,
 ) {
-    var current by remember(value) { mutableFloatStateOf(value.toFloat()) }
-    val snapped = snap(current.toDouble(), range, step)
-    KarooHeading(title, icon)
-    KarooSlider(
-        value = current,
-        valueRange = range.start.toFloat()..range.endInclusive.toFloat(),
-        onValueChange = { current = it },
-        onValueChangeFinished = {
-            current = snapped.toFloat()
-            if (snapped != value) onSave(snapped)
-        },
-        icon = icon,
-    )
-    KarooDescription(description(snapped))
+    val decimal = step < 1.0
+    KarooNumberRow(label, unit, number(value, decimal), decimal) { typed ->
+        val snapped = snap(typed, range, step)
+        if (snapped != value) onSave(snapped)
+        number(snapped, decimal)
+    }
 }
+
+/** «Entre 1 y 10 %.» */
+@Composable
+private fun rangeHint(
+    range: ClosedFloatingPointRange<Double>,
+    unit: String,
+): String {
+    val decimal = range.start % 1.0 != 0.0 || range.endInclusive % 1.0 != 0.0
+    return stringResource(R.string.range_hint, number(range.start, decimal), number(range.endInclusive, decimal), unit)
+}
+
+private fun number(
+    value: Double,
+    decimal: Boolean,
+) = if (decimal) String.format(Locale.forLanguageTag("es"), "%.1f", value) else value.roundToInt().toString()
 
 private fun snap(
     value: Double,

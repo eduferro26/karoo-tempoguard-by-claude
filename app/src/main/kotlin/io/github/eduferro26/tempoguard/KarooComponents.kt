@@ -11,6 +11,17 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -34,6 +45,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -398,6 +410,92 @@ fun KarooBackButton(
             contentDescription = "Atrás",
             tint = KarooColors.Text,
             modifier = Modifier.size(18.dp),
+        )
+    }
+}
+
+// Recuadro numérico, medido en la captura «Zonas de frecuencia cardíaca» del Karoo (25-12-2026):
+// banda gris, etiqueta y unidad a la izquierda, recuadro de 122 × 80 px a la derecha.
+
+private val NumberBoxBorder = Color(0xFFBCBCBC)
+private val NumberMargin = 15.dp
+private val NumberFont = FontFamily(android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.NORMAL))
+
+/** Fondo gris de las filas con recuadro numérico, como el bloque de «FC en reposo» y «FC máx.». */
+@Composable
+fun KarooNumberBlock(content: @Composable () -> Unit) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(KarooColors.Band)
+                .padding(top = 15.dp, bottom = 13.dp),
+    ) {
+        content()
+    }
+}
+
+/**
+ * Fila con etiqueta, unidad debajo y recuadro numérico a la derecha («FC máx.  [195]»). Al tocar el
+ * recuadro sale el teclado numérico; al confirmar o salir, [onCommit] recibe lo escrito ya
+ * convertido a número (acepta coma o punto) y devuelve el texto que debe quedar en el recuadro. Si
+ * no es un número, vuelve a [value].
+ */
+@Composable
+fun KarooNumberRow(
+    label: String,
+    unit: String,
+    value: String,
+    decimal: Boolean,
+    onCommit: (Double) -> String,
+) {
+    var text by remember(value) { mutableStateOf(value) }
+    var focused by remember { mutableStateOf(false) }
+    val focus = LocalFocusManager.current
+    fun commit() {
+        val parsed = text.replace(',', '.').toDoubleOrNull()
+        text = if (parsed == null) value else onCommit(parsed)
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = NumberMargin, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(label, fontSize = 18.sp, lineHeight = 22.sp, color = KarooColors.Text)
+            Text(unit, fontSize = 14.sp, color = KarooColors.TextHint)
+        }
+        BasicTextField(
+            value = text,
+            onValueChange = { text = it.filter { c -> c.isDigit() || (decimal && (c == ',' || c == '.')) }.take(5) },
+            singleLine = true,
+            textStyle =
+                TextStyle(
+                    fontSize = 33.sp,
+                    fontFamily = NumberFont,
+                    color = KarooColors.Text,
+                    textAlign = TextAlign.Center,
+                ),
+            keyboardOptions =
+                KeyboardOptions(
+                    keyboardType =
+                        if (decimal) {
+                            KeyboardType.Decimal
+                        } else {
+                            KeyboardType.Number
+                        },
+                    imeAction = ImeAction.Done,
+                ),
+            keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
+            modifier =
+                Modifier
+                    .size(width = 65.dp, height = 43.dp)
+                    .border(1.dp, NumberBoxBorder, RoundedCornerShape(10.dp))
+                    .padding(horizontal = 4.dp)
+                    .onFocusChanged {
+                        if (focused && !it.isFocused) commit()
+                        focused = it.isFocused
+                    },
+            decorationBox = { inner -> Box(contentAlignment = Alignment.Center) { inner() } },
         )
     }
 }
