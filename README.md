@@ -20,7 +20,7 @@ Extensión para el Hammerhead Karoo que te avisa cuando vas por encima de tu rit
   - **Arriba, la métrica principal:** el número grande, su límite a la izquierda y el terreno a la derecha. Debajo, una barra verde, naranja y roja con el % del límite. Si te pasas, el número se pone rojo.
   - **Debajo, la vigilada:** igual, con **AVISO ON/OFF** a la derecha. Sin vigilar, la barra va en gris.
   - **Abajo:** pendiente, repecho que queda, cadencia con su media, y segundos seguidos en rojo con el total de la actividad.
-- **Aviso.** Si sigues en rojo 15 s mientras grabas la actividad, sale un aviso del tipo «Afloja: 224 / 215 W en subida» y suena un pitido doble. No se repite hasta que salgas del rojo.
+- **Aviso.** Si sigues en rojo 15 s mientras grabas la actividad, sale un aviso del tipo «Afloja: 224 W», con «Límite 215 W en subida» debajo, y suena un pitido doble. No se repite hasta que salgas del rojo.
 
 ## Instalar
 
@@ -44,7 +44,7 @@ Los números se escriben en un recuadro con el teclado numérico, como la FC má
 
 ## Encender o apagar el aviso en marcha
 
-Toca **dos veces** la franja de la métrica vigilada (la segunda). Al primer toque sale «Toca otra vez para apagar el aviso de pulso»; si vuelves a tocar en menos de 3 s, cambia y lo confirma. Así un roce, con guantes, con lluvia o con el timbre de dos dedos, no lo apaga sin querer. Es el mismo ajuste que **Vigilar pulso** en los ajustes.
+Toca **dos veces** la franja de la métrica vigilada (la segunda). Al primer toque sale «¿Apagar aviso?»; si vuelves a tocar en menos de 3 s, cambia y sale «Aviso OFF». Así un roce, con guantes, con lluvia o con el timbre de dos dedos, no lo apaga sin querer. Es el mismo ajuste que **Vigilar pulso** en los ajustes.
 
 El SDK del Karoo no tiene un evento de toque para los campos: la franja lleva un `PendingIntent` de Android, que el Karoo 3 entrega al tocarla.
 

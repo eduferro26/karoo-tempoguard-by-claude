@@ -5,7 +5,7 @@
     <string name="field_desc">Pantalla completa: potencia y pulso frente al límite del terreno, pendiente, repecho, cadencia y tiempo en rojo. Toca dos veces el pulso para encender o apagar su aviso.</string>
     <string name="version">Versión %1$s</string>
 
-    <string name="alert_detail">Más de %1$d s por encima del límite</string>
+    <string name="alert_detail">%1$s, más de %2$d s en rojo</string>
 
     <!-- Pantalla de datos -->
     <string name="screen_limit">LÍMITE</string>
@@ -19,12 +19,16 @@
     <string name="screen_total">TOTAL</string>
 
     <!-- Toque en la franja de la métrica vigilada -->
-    <string name="watch_name_heart_rate">pulso</string>
-    <string name="watch_name_power">potencia</string>
-    <string name="tap_again_off">Toca otra vez para apagar el aviso de %1$s</string>
-    <string name="tap_again_on">Toca otra vez para encender el aviso de %1$s</string>
-    <string name="watch_now_off">Aviso de %1$s apagado</string>
-    <string name="watch_now_on">Aviso de %1$s encendido</string>
+    <string name="watch_name_heart_rate">Pulso</string>
+    <string name="watch_name_power">Potencia</string>
+    <!-- El Karoo corta el título hacia los 17 caracteres; el resto va en el detalle. -->
+    <string name="tap_again_off">¿Apagar aviso?</string>
+    <string name="tap_again_on">¿Encender aviso?</string>
+    <string name="tap_again_detail">%1$s: toca otra vez para confirmar</string>
+    <string name="watch_now_off">Aviso OFF</string>
+    <string name="watch_now_on">Aviso ON</string>
+    <string name="watch_now_off_detail">%1$s: ya no avisa</string>
+    <string name="watch_now_on_detail">%1$s: vuelve a avisar</string>
 
     <!-- Ajustes: secciones -->
     <string name="section_metric">Métrica</string>

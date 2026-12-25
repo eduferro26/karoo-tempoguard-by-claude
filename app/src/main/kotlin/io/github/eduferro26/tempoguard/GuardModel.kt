@@ -130,8 +130,11 @@ data class Alert(
     val reading: Reading,
     val terrain: Terrain,
 ) {
-    /** «Afloja: 224 / 215 W en subida». */
-    fun title(): String = "Afloja: ${reading.text()} ${terrain.phrase}"
+    /** «Afloja: 224 W»: corto, porque el Karoo corta el título del aviso hacia los 17 caracteres. */
+    fun title(): String = "Afloja: ${reading.value ?: "--"} ${reading.metric.unit}"
+
+    /** «Límite 215 W en subida», para la segunda línea del aviso. */
+    fun limitText(): String = "Límite ${reading.limit ?: "--"} ${reading.metric.unit} ${terrain.phrase}"
 }
 
 data class Evaluation(

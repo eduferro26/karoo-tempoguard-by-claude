@@ -94,25 +94,36 @@ class GuardEngine(
         val now = SystemClock.elapsedRealtime()
         val config = settings.load()
         val watched = config.secondary == Secondary.SAFETY
-        val name = context.getString(if (config.primary == Metric.POWER) R.string.watch_name_heart_rate else R.string.watch_name_power)
+        // La métrica de la franja tocada: sin potenciómetro el pulso pasa arriba y la potencia abajo.
+        val primary = mutableState.value.primary?.metric ?: config.primary
+        val name = context.getString(if (primary == Metric.POWER) R.string.watch_name_heart_rate else R.string.watch_name_power)
         val first = firstTapAt
         if (first == null || now - first > CONFIRM_MS) {
             firstTapAt = now
-            showTapMessage(context.getString(if (watched) R.string.tap_again_off else R.string.tap_again_on, name))
+            showTapMessage(
+                context.getString(if (watched) R.string.tap_again_off else R.string.tap_again_on),
+                context.getString(R.string.tap_again_detail, name),
+            )
             return
         }
         firstTapAt = null
         settings.save(config.copy(secondary = if (watched) Secondary.OFF else Secondary.SAFETY))
-        showTapMessage(context.getString(if (watched) R.string.watch_now_off else R.string.watch_now_on, name))
+        showTapMessage(
+            context.getString(if (watched) R.string.watch_now_off else R.string.watch_now_on),
+            context.getString(if (watched) R.string.watch_now_off_detail else R.string.watch_now_on_detail, name),
+        )
     }
 
-    private fun showTapMessage(title: String) {
+    private fun showTapMessage(
+        title: String,
+        detail: String,
+    ) {
         karoo.dispatch(
             InRideAlert(
                 id = TAP_ID,
                 icon = R.drawable.ic_guard,
                 title = title,
-                detail = null,
+                detail = detail,
                 autoDismissMs = CONFIRM_MS,
                 backgroundColor = R.color.tap_background,
                 textColor = R.color.alert_text,
@@ -126,7 +137,7 @@ class GuardEngine(
                 id = ALERT_ID,
                 icon = R.drawable.ic_guard,
                 title = alert.title(),
-                detail = context.getString(R.string.alert_detail, model.config.alertDelaySeconds),
+                detail = context.getString(R.string.alert_detail, alert.limitText(), model.config.alertDelaySeconds),
                 autoDismissMs = ALERT_MS,
                 backgroundColor = R.color.alert_background,
                 textColor = R.color.alert_text,

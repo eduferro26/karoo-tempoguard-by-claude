@@ -88,7 +88,8 @@ class GuardModelTest {
         assertEquals("130 / 156 ppm", state.detail())
         model.recording = true
         val alert = ride(20, watts = 224.0).alert
-        assertEquals("Afloja: 224 / 199 W en llano", alert?.title())
+        assertEquals("Afloja: 224 W", alert?.title())
+        assertEquals("Límite 199 W en llano", alert?.limitText())
     }
 
     @Test
@@ -145,7 +146,9 @@ class GuardModelTest {
         assertEquals(Status.OK, state.primary?.status)
         assertEquals(Status.OVER, state.status)
         model.recording = true
-        assertEquals("Afloja: 170 / 156 ppm en llano", ride(20, watts = 150.0, bpm = 170.0).alert?.title())
+        val alert = ride(20, watts = 150.0, bpm = 170.0).alert
+        assertEquals("Afloja: 170 ppm", alert?.title())
+        assertEquals("Límite 156 ppm en llano", alert?.limitText())
     }
 
     @Test
