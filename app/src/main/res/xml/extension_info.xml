@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ExtensionInfo
+    displayName="@string/app_name"
+    icon="@drawable/ic_guard"
+    id="tempo-guard">
+
+    <DataType
+        typeId="guard"
+        displayName="@string/field_name"
+        description="@string/field_desc"
+        graphical="true"
+        icon="@drawable/ic_guard" />
+</ExtensionInfo>

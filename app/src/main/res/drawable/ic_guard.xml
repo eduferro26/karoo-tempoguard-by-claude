@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Escudo con una flecha de subida: el límite que cambia con la pendiente. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:fillColor="#0B810B" android:pathData="M12,2l8,3v6c0,5 -3.4,9.4 -8,11c-4.6,-1.6 -8,-6 -8,-11v-6z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M6.5,15.5l4,-4l2.5,2.5l4.5,-4.5v2.5h1.5v-5h-5v1.5h2.5l-3.5,3.5l-2.5,-2.5l-5,5z" />
+</vector>

@@ -1,0 +1,11 @@
+{
+    "label": "Tempo Guard",
+    "packageName": "io.github.eduferro26.tempoguard",
+    "iconUrl": "https://raw.githubusercontent.com/eduferro26/karoo-tempoguard-by-claude/HEAD/docs/icono.svg",
+    "latestApkUrl": "https://github.com/eduferro26/karoo-tempoguard-by-claude/releases/latest/download/karoo-tempoguard.apk",
+    "latestVersion": "0.1.0",
+    "latestVersionCode": 1,
+    "developer": "eduferro26",
+    "description": "Avisa cuando te pasas de potencia o pulso, con un límite para el llano y otro para las subidas.",
+    "releaseNotes": "Primera versión: campo de datos con colores según el límite del terreno y aviso cuando sigues en rojo."
+}

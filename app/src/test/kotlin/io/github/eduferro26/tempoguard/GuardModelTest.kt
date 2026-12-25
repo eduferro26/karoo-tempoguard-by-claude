@@ -1,0 +1,200 @@
+package io.github.eduferro26.tempoguard
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+/** El modelo con los datos del usuario: FTP 262 W y FC máx. 195 ppm. */
+class GuardModelTest {
+    private val model = GuardModel().apply { profile = Profile(ftp = 262, maxHeartRate = 195) }
+    private var time = 0L
+
+    /** Avanza segundo a segundo con la misma pendiente, potencia y pulso. Devuelve el último estado y el primer aviso del tramo. */
+    private fun ride(
+        seconds: Int,
+        grade: Double = 0.0,
+        watts: Double? = 150.0,
+        bpm: Double? = 130.0,
+    ): Evaluation {
+        var last: Evaluation? = null
+        var alert: Alert? = null
+        repeat(seconds) {
+            time += 1_000
+            model.onGrade(time, grade)
+            model.onPower(time, watts)
+            model.onHeartRate(time, bpm)
+            last = model.evaluate(time)
+            alert = alert ?: last?.alert
+        }
+        return last!!.copy(alert = alert)
+    }
+
+    /** Pasa a subida y descarta los avisos de mientras tanto. */
+    private fun climb() {
+        ride(60, grade = 6.0)
+        assertEquals(Terrain.CLIMB, model.terrain)
+    }
+
+    @Test
+    fun `limites por defecto con el perfil del usuario`() {
+        assertEquals(199, model.limit(Metric.POWER))
+        assertEquals(156, model.limit(Metric.HEART_RATE))
+        climb()
+        assertEquals(215, model.limit(Metric.POWER))
+        assertEquals(168, model.limit(Metric.HEART_RATE))
+    }
+
+    @Test
+    fun `entra en subida solo tras mantener la pendiente`() {
+        // Hacen falta 25 s seguidos por encima de 3,5 %.
+        ride(20, grade = 4.0)
+        assertEquals(Terrain.FLAT, model.terrain)
+        ride(15, grade = 4.0)
+        assertEquals(Terrain.CLIMB, model.terrain)
+    }
+
+    @Test
+    fun `un repecho corto no cambia el terreno`() {
+        ride(15, grade = 8.0)
+        ride(30, grade = 0.0)
+        assertEquals(Terrain.FLAT, model.terrain)
+    }
+
+    @Test
+    fun `histeresis entre la entrada y la salida de la subida`() {
+        climb()
+        // 3 % no basta para entrar desde el llano, pero tampoco saca de la subida.
+        ride(120, grade = 3.0)
+        assertEquals(Terrain.CLIMB, model.terrain)
+        ride(40, grade = 2.0)
+        assertEquals(Terrain.FLAT, model.terrain)
+        ride(120, grade = 3.0)
+        assertEquals(Terrain.FLAT, model.terrain)
+    }
+
+    @Test
+    fun `colores segun el limite`() {
+        assertEquals(Status.OK, ride(1, watts = 180.0).state.status)
+        assertEquals(Status.NEAR, ride(1, watts = 190.0).state.status)
+        assertEquals(Status.NEAR, ride(1, watts = 199.0).state.status)
+        assertEquals(Status.OVER, ride(1, watts = 200.0).state.status)
+    }
+
+    @Test
+    fun `texto del campo y del aviso`() {
+        val state = ride(1, watts = 190.0).state
+        assertEquals("190 / 199 W · LLANO", state.headline())
+        assertEquals("130 / 156 ppm", state.detail())
+        model.recording = true
+        val alert = ride(20, watts = 224.0).alert
+        assertEquals("Afloja: 224 / 199 W en llano", alert?.title())
+    }
+
+    @Test
+    fun `avisa tras el retraso y no repite hasta salir del rojo`() {
+        model.recording = true
+        // El primer dato en rojo empieza la cuenta; a los 15 s, avisa.
+        assertNull(ride(15, watts = 230.0).alert)
+        assertNotNull(ride(1, watts = 230.0).alert)
+        assertNull(ride(60, watts = 230.0).alert)
+        ride(1, watts = 150.0)
+        assertNull(ride(15, watts = 230.0).alert)
+        assertNotNull(ride(1, watts = 230.0).alert)
+    }
+
+    @Test
+    fun `sin grabar no avisa`() {
+        assertNull(ride(60, watts = 230.0).alert)
+        model.recording = true
+        assertNull(ride(15, watts = 230.0).alert)
+        assertNotNull(ride(1, watts = 230.0).alert)
+    }
+
+    @Test
+    fun `en bajada nunca avisa`() {
+        ride(30, grade = -6.0, watts = 100.0, bpm = 100.0)
+        model.recording = true
+        val state = ride(120, grade = -6.0, watts = 400.0, bpm = 190.0)
+        assertEquals(Terrain.DESCENT, state.state.terrain)
+        assertEquals(Status.DESCENT, state.state.status)
+        assertEquals("400 W · BAJADA", state.state.headline())
+        assertNull(state.alert)
+    }
+
+    @Test
+    fun `sin potenciometro pasa al pulso`() {
+        val state = ride(10, watts = null, bpm = 160.0).state
+        assertEquals(Metric.HEART_RATE, state.primary?.metric)
+        assertEquals(Status.OVER, state.status)
+        assertNull(state.secondary)
+        // Si vuelve la potencia, vuelve a mandar ella.
+        assertEquals(Metric.POWER, ride(1, watts = 150.0, bpm = 130.0).state.primary?.metric)
+    }
+
+    @Test
+    fun `potencia perdida a media salida pasa al pulso`() {
+        ride(10)
+        assertEquals(Metric.POWER, ride(5, watts = null).state.primary?.metric)
+        assertEquals(Metric.HEART_RATE, ride(1, watts = null).state.primary?.metric)
+    }
+
+    @Test
+    fun `el pulso como freno de seguridad`() {
+        val state = ride(1, watts = 150.0, bpm = 170.0).state
+        assertEquals(Status.OK, state.primary?.status)
+        assertEquals(Status.OVER, state.status)
+        model.recording = true
+        assertEquals("Afloja: 170 / 156 ppm en llano", ride(20, watts = 150.0, bpm = 170.0).alert?.title())
+    }
+
+    @Test
+    fun `secundaria desactivada`() {
+        model.config = model.config.copy(secondary = Secondary.OFF)
+        val state = ride(1, watts = 150.0, bpm = 190.0).state
+        assertNull(state.secondary)
+        assertEquals(Status.OK, state.status)
+    }
+
+    @Test
+    fun `pulso como metrica principal`() {
+        model.config = model.config.copy(primary = Metric.HEART_RATE)
+        val state = ride(1, watts = 150.0, bpm = 150.0).state
+        assertEquals("150 / 156 ppm · LLANO", state.headline())
+        assertEquals("150 / 199 W", state.detail())
+    }
+
+    @Test
+    fun `tolerancia de repecho en subida`() {
+        climb()
+        // 225 W cabe en el +5 % sobre 215 W: amarillo durante 30 s, después rojo.
+        assertEquals(Status.NEAR, ride(30, grade = 6.0, watts = 225.0).state.status)
+        assertEquals(Status.OVER, ride(1, grade = 6.0, watts = 225.0).state.status)
+        // Al volver bajo el límite se recupera la tolerancia entera.
+        ride(1, grade = 6.0, watts = 200.0)
+        assertEquals(Status.NEAR, ride(30, grade = 6.0, watts = 225.0).state.status)
+        // Por encima de la banda, rojo al momento.
+        assertEquals(Status.OVER, ride(1, grade = 6.0, watts = 240.0).state.status)
+    }
+
+    @Test
+    fun `la tolerancia de repecho no vale en llano`() {
+        assertEquals(Status.OVER, ride(1, watts = 205.0).state.status)
+    }
+
+    @Test
+    fun `sin perfil no hay limites`() {
+        model.profile = Profile()
+        val state = ride(1).state
+        assertNull(state.primary)
+        assertEquals(Status.NO_DATA, state.status)
+        assertEquals("Sin perfil · LLANO", state.headline())
+    }
+
+    @Test
+    fun `los ajustes se aplican en caliente`() {
+        assertEquals(Status.OVER, ride(1, watts = 205.0).state.status)
+        model.config = model.config.copy(flatPowerPercent = 80)
+        assertEquals(Status.NEAR, ride(1, watts = 205.0).state.status)
+    }
+}
