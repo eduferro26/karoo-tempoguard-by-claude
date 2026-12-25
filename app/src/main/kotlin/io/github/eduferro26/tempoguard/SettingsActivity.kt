@@ -344,12 +344,14 @@ private fun LimitsPage(
                 val value = it.roundToInt()
                 onChange(if (climb) config.copy(climbPowerPercent = value) else config.copy(flatPowerPercent = value))
             }
+        }
+        KarooDescription(powerDescription(powerPercent, profile) + " " + rangeHint(powerRange, "%"))
+        KarooNumberBlock {
             NumberRow(stringResource(R.string.heart_rate), stringResource(R.string.unit_max_hr), heartRatePercent.toDouble(), heartRateRange, 1.0) {
                 val value = it.roundToInt()
                 onChange(if (climb) config.copy(climbHeartRatePercent = value) else config.copy(flatHeartRatePercent = value))
             }
         }
-        KarooDescription(powerDescription(powerPercent, profile) + " " + rangeHint(powerRange, "%"))
         KarooDescription(heartRateDescription(heartRatePercent, profile) + " " + rangeHint(heartRateRange, "%"))
     }
 }
@@ -384,11 +386,13 @@ private fun BurstPage(
                 NumberRow(stringResource(R.string.burst_margin), stringResource(R.string.unit_over_limit), config.burstPercent.toDouble(), marginRange, 1.0) {
                     onChange(config.copy(burstPercent = it.roundToInt()))
                 }
+            }
+            KarooDescription(burstDescription(config.burstPercent, config, profile) + " " + rangeHint(marginRange, "%"))
+            KarooNumberBlock {
                 NumberRow(stringResource(R.string.burst_duration), stringResource(R.string.unit_seconds), config.burstSeconds.toDouble(), durationRange, 1.0) {
                     onChange(config.copy(burstSeconds = it.roundToInt()))
                 }
             }
-            KarooDescription(burstDescription(config.burstPercent, config, profile) + " " + rangeHint(marginRange, "%"))
             KarooDescription(stringResource(R.string.burst_duration_desc, config.burstSeconds) + " " + rangeHint(durationRange, "s"))
         }
     }

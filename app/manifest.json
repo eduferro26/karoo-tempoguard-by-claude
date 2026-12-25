@@ -7,5 +7,5 @@
     "latestVersionCode": 1,
     "developer": "eduferro26",
     "description": "Avisa cuando te pasas de potencia o pulso, con un límite para el llano y otro para las subidas.",
-    "releaseNotes": "Ajustes: los valores se escriben en un recuadro numérico, como en el Karoo, con sus límites debajo."
+    "releaseNotes": "Ajustes: cada recuadro numérico va con su texto debajo."
 }
