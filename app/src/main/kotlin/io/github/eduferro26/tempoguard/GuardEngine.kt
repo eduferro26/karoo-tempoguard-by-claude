@@ -137,7 +137,8 @@ class GuardEngine(
                 id = ALERT_ID,
                 icon = R.drawable.ic_guard,
                 title = alert.title(),
-                detail = context.getString(R.string.alert_detail, alert.limitText(), model.config.alertDelaySeconds),
+                // El Karoo enseña unos 36 caracteres de detalle: solo el límite y el terreno.
+                detail = alert.limitText(),
                 autoDismissMs = ALERT_MS,
                 backgroundColor = R.color.alert_background,
                 textColor = R.color.alert_text,

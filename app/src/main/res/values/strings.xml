@@ -5,7 +5,6 @@
     <string name="field_desc">Pantalla completa: potencia y pulso frente al límite del terreno, pendiente, repecho, cadencia y tiempo en rojo. Toca dos veces el pulso para encender o apagar su aviso.</string>
     <string name="version">Versión %1$s</string>
 
-    <string name="alert_detail">%1$s, más de %2$d s en rojo</string>
 
     <!-- Pantalla de datos -->
     <string name="screen_limit">LÍMITE</string>

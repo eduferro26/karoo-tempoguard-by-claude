@@ -7,5 +7,5 @@
     "latestVersionCode": 1,
     "developer": "eduferro26",
     "description": "Avisa cuando te pasas de potencia o pulso, con un límite para el llano y otro para las subidas.",
-    "releaseNotes": "Mensajes más cortos para que el Karoo no los corte, y el toque nombra la métrica de la franja tocada."
+    "releaseNotes": "El aviso rojo cabe entero: «Afloja: 224 W» y, debajo, «Límite 215 W en subida»."
 }
