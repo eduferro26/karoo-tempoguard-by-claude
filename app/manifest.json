@@ -7,5 +7,5 @@
     "latestVersionCode": 1,
     "developer": "eduferro26",
     "description": "Avisa cuando te pasas de potencia o pulso, con un límite para el llano y otro para las subidas.",
-    "releaseNotes": "El aviso rojo cabe entero: «Afloja: 224 W» y, debajo, «Límite 215 W en subida»."
+    "releaseNotes": "Interruptor general de avisos en los ajustes, que no se cambia en marcha. Apagado, la pantalla muestra zonas, medias, ascenso y VAM."
 }

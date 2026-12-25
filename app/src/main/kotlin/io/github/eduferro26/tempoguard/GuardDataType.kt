@@ -148,6 +148,14 @@ data class GuardTheme(
         val RED = rgb(0xB10E40)
         val WHITE = rgb(0xFFFFFF)
 
+        /** Colores de zona de karoo-screens; en Z3 y Z4 el texto va en negro para que se lea. */
+        private val ZONES = listOf(0x0B816B, 0x0B810B, 0xCAA315, 0xCA6A15, 0xB10E40, 0x5731A4, 0x484154).map(::rgb)
+        private val DARK_TEXT_ZONES = setOf(2, 3)
+
+        fun zoneColor(zone: Int): Int = ZONES[zone.coerceIn(ZONES.indices)]
+
+        fun zoneTextColor(zone: Int): Int = rgb(if (zone in DARK_TEXT_ZONES) 0x000000 else 0xFFFFFF)
+
         fun rgb(value: Int): Int = value or (0xFF shl 24)
     }
 }
@@ -203,6 +211,7 @@ class GuardPainter(
         fun draw() {
             canvas.drawColor(theme.background)
             dots.color = theme.line
+            val alertsOn = state.alertsOn
             val primaryMetric = state.primary?.metric ?: Metric.POWER
             val otherMetric = if (primaryMetric == Metric.POWER) Metric.HEART_RATE else Metric.POWER
             big(
@@ -211,20 +220,25 @@ class GuardPainter(
                 sideLabel = context.getString(R.string.screen_terrain),
                 sideValue = state.terrain.label,
                 sideColor = theme.ink,
-                active = true,
+                active = alertsOn,
             )
             next(BIG_HEIGHT)
+            val watching = alertsOn && state.watched
             big(
                 reading = state.secondary,
                 metric = otherMetric,
                 sideLabel = context.getString(R.string.screen_alert),
-                sideValue = if (state.watched) "ON" else "OFF",
-                sideColor = if (state.watched) theme.ink else theme.muted,
-                active = state.watched,
+                sideValue = if (watching) "ON" else "OFF",
+                sideColor = if (watching) theme.ink else theme.muted,
+                active = watching,
             )
             next(BIG_HEIGHT)
             cell(context.getString(R.string.screen_grade), state.grade?.let { decimal(it) }, "%", LEFT)
-            cell(context.getString(R.string.screen_burst), state.burstLeft?.toString(), "s", RIGHT)
+            if (alertsOn) {
+                cell(context.getString(R.string.screen_burst), state.burstLeft?.toString(), "s", RIGHT)
+            } else {
+                cell(context.getString(R.string.screen_ascent), state.ascent?.let { elevation(it) }, elevationUnit(), RIGHT)
+            }
             next(PAIR_HEIGHT)
             cell(
                 context.getString(R.string.screen_cadence),
@@ -234,23 +248,35 @@ class GuardPainter(
                 side = context.getString(R.string.screen_average) to (state.averageCadence?.toString() ?: NO_VALUE),
                 end = REF_WIDTH / 2 - 22f,
             )
-            cell(
-                context.getString(R.string.screen_red),
-                state.redSeconds.toString(),
-                "s",
-                RIGHT,
-                side = context.getString(R.string.screen_total) to duration(state.totalRedSeconds),
-                end = REF_WIDTH - MARGIN,
-                color = if (state.redSeconds > 0) theme.over else theme.ink,
-            )
+            if (alertsOn) {
+                cell(
+                    context.getString(R.string.screen_red),
+                    state.redSeconds.toString(),
+                    "s",
+                    RIGHT,
+                    side = context.getString(R.string.screen_total) to duration(state.totalRedSeconds),
+                    end = REF_WIDTH - MARGIN,
+                    color = if (state.redSeconds > 0) theme.over else theme.ink,
+                )
+            } else {
+                cell(context.getString(R.string.screen_vam), state.vam?.let { elevation(it) }, elevationUnit() + "/h", RIGHT)
+            }
         }
+
+        private fun elevation(meters: Int): String =
+            (if (state.profile.imperialElevation) (meters * FEET_PER_METER).roundToInt() else meters).toString()
+
+        private fun elevationUnit(): String = if (state.profile.imperialElevation) "ft" else "m"
 
         private fun next(height: Float) {
             top += height
             canvas.drawLine(MARGIN, top, REF_WIDTH - MARGIN, top, dots)
         }
 
-        /** Franja grande: límite a la izquierda, número en el centro, un dato a la derecha y la barra de estado. */
+        /**
+         * Franja grande: número en el centro y un dato a la derecha. Con avisos, el límite a la izquierda y
+         * la barra de estado; con el interruptor general apagado, la media y las zonas del perfil.
+         */
         private fun big(
             reading: Reading?,
             metric: Metric,
@@ -260,8 +286,10 @@ class GuardPainter(
             active: Boolean,
         ) {
             val right = REF_WIDTH - MARGIN
-            label(context.getString(R.string.screen_limit), MARGIN, 32f)
-            write(reading?.limit?.toString() ?: NO_VALUE, MARGIN, 78f, 52f)
+            val alertsOn = state.alertsOn
+            val average = if (metric == Metric.POWER) state.averagePower else state.averageHeartRate
+            label(context.getString(if (alertsOn) R.string.screen_limit else R.string.screen_average), MARGIN, 32f)
+            write((if (alertsOn) reading?.limit else average)?.toString() ?: NO_VALUE, MARGIN, 78f, 52f)
             label(sideLabel, right, 32f, Paint.Align.RIGHT)
             write(sideValue, right, 78f, 44f, Paint.Align.RIGHT, sideColor)
 
@@ -275,7 +303,45 @@ class GuardPainter(
             val number = reading?.value?.toString() ?: NO_VALUE
             val over = active && reading?.status == Status.OVER
             write(number, REF_WIDTH / 2, 134f, fit(number, REF_WIDTH - 2 * 132f, 120f), Paint.Align.CENTER, if (over) theme.over else theme.ink)
-            bar(reading, active)
+            if (alertsOn) {
+                bar(reading, active)
+            } else {
+                ladder(reading?.value, if (metric == Metric.POWER) state.profile.powerZones else state.profile.heartRateZones)
+            }
+        }
+
+        /** Escalera de zonas, como en karoo-screens: la zona activa crece y lleva su nombre y el triángulo. */
+        private fun ladder(
+            value: Int?,
+            limits: List<Int>,
+        ) {
+            val y = 140f
+            if (limits.isEmpty()) {
+                bar(null, false)
+                return
+            }
+            val active = value?.let { zoneOf(it, limits) }
+            val big = if (active == null) 0f else if (limits.size > 5) 96f else 118f
+            val others = if (active == null) limits.size else (limits.size - 1).coerceAtLeast(1)
+            val small = (REF_WIDTH - 2 * MARGIN - big - GAP * (limits.size - 1)) / others
+            var x = MARGIN
+            limits.indices.forEach { zone ->
+                if (zone != active || value == null) {
+                    slanted(x, y + 11f, small, SEGMENT, GuardTheme.zoneColor(zone))
+                    x += small + GAP
+                    return@forEach
+                }
+                val shape = slanted(x, y, big, 44f, GuardTheme.zoneColor(zone))
+                theme.outline?.let {
+                    outline.color = it
+                    canvas.drawPath(shape, outline)
+                }
+                text.textSkewX = -0.25f
+                write("Z${zone + 1}", x + big / 2, y + 36f, 38f, Paint.Align.CENTER, GuardTheme.zoneTextColor(zone))
+                text.textSkewX = 0f
+                pointer(x + big * zoneProgress(value, limits), y + 47f)
+                x += big + GAP
+            }
         }
 
         /** Verde hasta el amarillo, naranja hasta el límite y rojo por encima; el tramo activo crece con el %. */
@@ -447,6 +513,7 @@ class GuardPainter(
         private const val LEFT = MARGIN
         private const val RIGHT = REF_WIDTH / 2 + 24f
         private const val NO_VALUE = "--"
+        private const val FEET_PER_METER = 3.28084
 
         private fun decimal(value: Double) = String.format(Locale.forLanguageTag("es"), "%.1f", value)
 

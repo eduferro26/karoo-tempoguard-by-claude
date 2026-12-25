@@ -27,6 +27,23 @@ class GuardPainterTest {
             totalRedSeconds = 222,
         )
 
+    /** Interruptor general apagado, con las zonas del usuario (FTP 262, FC máx. 195). */
+    private val apagado =
+        pasado.copy(
+            alertsOn = false,
+            averagePower = 186,
+            averageHeartRate = 142,
+            ascent = 842,
+            vam = 1_120,
+            profile =
+                Profile(
+                    ftp = 262,
+                    maxHeartRate = 195,
+                    powerZones = listOf(0, 145, 197, 236, 275, 315, 393),
+                    heartRateZones = listOf(0, 117, 136, 156, 175),
+                ),
+        )
+
     private val states =
         mapOf(
             "dentro" to dentro,
@@ -55,6 +72,10 @@ class GuardPainterTest {
             "sin_datos" to GuardState.EMPTY.copy(primary = Reading(Metric.POWER, null, 199, Status.NO_DATA)),
             "sin_perfil" to GuardState.EMPTY,
             "total_largo" to pasado.copy(totalRedSeconds = 3_822, redSeconds = 125),
+            "avisos_off" to apagado,
+            "avisos_off_sin_datos" to GuardState.EMPTY.copy(alertsOn = false, profile = apagado.profile),
+            "avisos_off_sin_zonas" to apagado.copy(profile = Profile(ftp = 262, maxHeartRate = 195)),
+            "avisos_off_pies" to apagado.copy(profile = apagado.profile.copy(imperialElevation = true)),
         )
 
     @Test

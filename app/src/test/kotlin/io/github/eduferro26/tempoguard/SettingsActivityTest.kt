@@ -47,6 +47,8 @@ class SettingsActivityTest {
         capture("ajustes_burst_apagado", SettingsPage.BURST, GuardConfig(burstPercent = 0))
         capture("ajustes_main_sin_perfil", SettingsPage.MAIN, profile = Profile())
         capture("ajustes_main_pulso", SettingsPage.MAIN, GuardConfig(primary = Metric.HEART_RATE, secondary = Secondary.OFF))
+        capture("ajustes_main_avisos_off", SettingsPage.MAIN, GuardConfig(alertsOn = false))
+        capture("ajustes_main_en_marcha", SettingsPage.MAIN, riding = true)
     }
 
     @Test
@@ -58,6 +60,7 @@ class SettingsActivityTest {
         val settings = GuardSettings(app)
         val config =
             GuardConfig(
+                alertsOn = false,
                 primary = Metric.HEART_RATE,
                 secondary = Secondary.OFF,
                 climbEnterGrade = 4.5,
@@ -77,9 +80,10 @@ class SettingsActivityTest {
         page: SettingsPage,
         config: GuardConfig = GuardConfig(),
         profile: Profile = this.profile,
+        riding: Boolean = false,
     ) {
         val activity = Robolectric.buildActivity(SettingsActivity::class.java).setup().get()
-        activity.setContent { SettingsScreen(config, profile, onChange = {}, onClose = {}, startPage = page) }
+        activity.setContent { SettingsScreen(config, profile, onChange = {}, onClose = {}, startPage = page, riding = riding) }
         shadowOf(android.os.Looper.getMainLooper()).idle()
         val root = activity.window.decorView.findViewById<View>(android.R.id.content)
         val bitmap = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)

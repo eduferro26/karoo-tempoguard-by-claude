@@ -164,6 +164,31 @@ class GuardModelTest {
     }
 
     @Test
+    fun `con el interruptor general apagado nunca avisa`() {
+        model.config = model.config.copy(alertsOn = false)
+        model.recording = true
+        val evaluation = ride(60, watts = 260.0, bpm = 190.0)
+        assertNull(evaluation.alert)
+        assertEquals(false, evaluation.state.alertsOn)
+        // Al encenderlo, vuelve a avisar con la racha nueva.
+        model.config = model.config.copy(alertsOn = true)
+        assertNull(ride(15, watts = 260.0).alert)
+        assertNotNull(ride(1, watts = 260.0).alert)
+    }
+
+    @Test
+    fun `zona y posicion dentro de ella`() {
+        val zones = listOf(0, 145, 197, 236, 275, 315, 393)
+        assertEquals(0, zoneOf(100, zones))
+        assertEquals(3, zoneOf(250, zones))
+        assertEquals(6, zoneOf(500, zones))
+        assertNull(zoneOf(250, emptyList()))
+        assertEquals(0.5f, zoneProgress(255, listOf(0, 145, 197, 236, 274)), 0.01f)
+        // La última zona usa el ancho de la anterior: 393 + 78 = 471 es el final.
+        assertEquals(1f, zoneProgress(600, zones), 0.01f)
+    }
+
+    @Test
     fun `segundos seguidos en rojo`() {
         assertEquals(0, ride(5).state.redSeconds)
         assertEquals(8, ride(9, watts = 230.0).state.redSeconds)

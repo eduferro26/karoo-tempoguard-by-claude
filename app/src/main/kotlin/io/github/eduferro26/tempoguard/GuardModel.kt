@@ -35,6 +35,8 @@ enum class Status {
 }
 
 data class GuardConfig(
+    /** Interruptor general: apagado no avisa nunca y la pantalla pasa a mostrar zonas. Manda sobre todo. */
+    val alertsOn: Boolean = true,
     val primary: Metric = Metric.POWER,
     val secondary: Secondary = Secondary.SAFETY,
     /** Pendiente (%) a partir de la que se entra en subida. */
@@ -62,10 +64,15 @@ data class GuardConfig(
     val sound: Boolean = true,
 )
 
-/** Datos del perfil del Karoo. 0 significa que no están configurados. */
+/** Datos del perfil del Karoo. 0 o vacío significa que no están configurados. */
 data class Profile(
     val ftp: Int = 0,
     val maxHeartRate: Int = 0,
+    /** Límite inferior de cada zona, como los da el Karoo. */
+    val powerZones: List<Int> = emptyList(),
+    val heartRateZones: List<Int> = emptyList(),
+    /** Desnivel y VAM en pies en lugar de metros. */
+    val imperialElevation: Boolean = false,
 )
 
 data class Reading(
@@ -100,6 +107,15 @@ data class GuardState(
     val averageCadence: Int? = null,
     /** Desde qué % del límite es amarillo; la barra de estado lo necesita para situar el valor. */
     val warningPercent: Int = 95,
+    /** Interruptor general: apagado, la pantalla muestra zonas, medias, ascenso y VAM. */
+    val alertsOn: Boolean = true,
+    val averagePower: Int? = null,
+    val averageHeartRate: Int? = null,
+    /** Ascenso acumulado, en metros. */
+    val ascent: Int? = null,
+    /** VAM media de 30 s, en metros por hora. */
+    val vam: Int? = null,
+    val profile: Profile = Profile(),
 ) {
     /** Primera línea del campo: «212 / 215 W · SUBIDA». */
     fun headline(): String = "${primary?.text() ?: "Sin perfil"} · ${terrain.label}"
@@ -161,6 +177,10 @@ class GuardModel(
     private var heartRate: Sample? = null
     private var cadence: Sample? = null
     private var averageCadence: Sample? = null
+    private var averagePower: Sample? = null
+    private var averageHeartRate: Sample? = null
+    private var ascent: Sample? = null
+    private var vam: Sample? = null
     private var grade: Double? = null
     private var burstSince: Long? = null
     private var redSince: Long? = null
@@ -213,6 +233,36 @@ class GuardModel(
         rpm: Double?,
     ) {
         if (rpm != null) averageCadence = Sample(time, rpm)
+    }
+
+    fun onAveragePower(
+        time: Long,
+        watts: Double?,
+    ) {
+        if (watts != null) averagePower = Sample(time, watts)
+    }
+
+    fun onAverageHeartRate(
+        time: Long,
+        bpm: Double?,
+    ) {
+        if (bpm != null) averageHeartRate = Sample(time, bpm)
+    }
+
+    /** Ascenso acumulado, en metros. */
+    fun onAscent(
+        time: Long,
+        meters: Double?,
+    ) {
+        if (meters != null) ascent = Sample(time, meters)
+    }
+
+    /** VAM de 30 s, en metros por hora. */
+    fun onVam(
+        time: Long,
+        metersPerHour: Double?,
+    ) {
+        if (metersPerHour != null) vam = Sample(time, metersPerHour)
     }
 
     private fun updateTerrain(
@@ -274,6 +324,12 @@ class GuardModel(
                 cadence = cadence?.takeIf { it.isFresh(time) }?.value?.roundToInt(),
                 averageCadence = averageCadence?.value?.roundToInt(),
                 warningPercent = config.warningPercent,
+                alertsOn = config.alertsOn,
+                averagePower = averagePower?.value?.roundToInt(),
+                averageHeartRate = averageHeartRate?.value?.roundToInt(),
+                ascent = ascent?.value?.roundToInt(),
+                vam = vam?.takeIf { it.isFresh(time) }?.value?.roundToInt(),
+                profile = profile,
             )
         return Evaluation(state, checkAlert(time, state))
     }
@@ -302,6 +358,12 @@ class GuardModel(
         time: Long,
         state: GuardState,
     ): Alert? {
+        // Interruptor general apagado: nunca avisa.
+        if (!config.alertsOn) {
+            redSince = null
+            alerted = false
+            return null
+        }
         if (state.status != Status.OVER) {
             redSince = null
             alerted = false
@@ -389,3 +451,23 @@ fun percentOf(
     reference: Int,
     percent: Int,
 ): Int? = if (reference > 0) (reference * percent / 100.0).roundToInt() else null
+
+/** Zona (desde 0) según los límites inferiores del perfil, o null si no hay zonas. Igual que en karoo-screens. */
+fun zoneOf(
+    value: Int,
+    lowerLimits: List<Int>,
+): Int? {
+    if (lowerLimits.isEmpty()) return null
+    return lowerLimits.indexOfLast { value >= it }.coerceAtLeast(0)
+}
+
+/** Posición dentro de la zona, de 0 a 1. La última no tiene límite superior: se le da el ancho de la anterior. */
+fun zoneProgress(
+    value: Int,
+    lowerLimits: List<Int>,
+): Float {
+    val zone = zoneOf(value, lowerLimits) ?: return 0f
+    val low = lowerLimits[zone]
+    val width = if (zone < lowerLimits.lastIndex) lowerLimits[zone + 1] - low else low - (lowerLimits.getOrNull(zone - 1) ?: 0)
+    return if (width <= 0) 0f else ((value - low).toFloat() / width).coerceIn(0f, 1f)
+}

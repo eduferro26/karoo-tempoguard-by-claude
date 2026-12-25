@@ -43,9 +43,23 @@ class GuardEngine(
         consumers += stream(DataType.Type.HEART_RATE) { time, value -> onHeartRate(time, value) }
         consumers += stream(DataType.Type.CADENCE) { time, value -> onCadence(time, value) }
         consumers += stream(DataType.Type.AVERAGE_CADENCE) { time, value -> onAverageCadence(time, value) }
+        // Para la pantalla con el interruptor general apagado.
+        consumers += stream(DataType.Type.AVERAGE_POWER) { time, value -> onAveragePower(time, value) }
+        consumers += stream(DataType.Type.AVERAGE_HR) { time, value -> onAverageHeartRate(time, value) }
+        consumers += stream(DataType.Type.ELEVATION_GAIN) { time, value -> onAscent(time, value) }
+        consumers += stream(DataType.Type.AVERAGE_VERTICAL_SPEED_30S) { time, value -> onVam(time, value) }
         consumers +=
             karoo.addConsumer { user: UserProfile ->
-                update { profile = Profile(ftp = user.ftp, maxHeartRate = user.maxHr) }
+                update {
+                    profile =
+                        Profile(
+                            ftp = user.ftp,
+                            maxHeartRate = user.maxHr,
+                            powerZones = user.powerZones.map { it.min },
+                            heartRateZones = user.heartRateZones.map { it.min },
+                            imperialElevation = user.preferredUnit.elevation == UserProfile.PreferredUnit.UnitType.IMPERIAL,
+                        )
+                }
             }
         consumers +=
             karoo.addConsumer { ride: RideState ->
@@ -93,6 +107,12 @@ class GuardEngine(
     fun onWatchTap() {
         val now = SystemClock.elapsedRealtime()
         val config = settings.load()
+        // El interruptor general manda: apagado, el toque no cambia nada y solo lo recuerda.
+        if (!config.alertsOn) {
+            firstTapAt = null
+            showTapMessage(context.getString(R.string.alerts_off_title), context.getString(R.string.alerts_off_detail))
+            return
+        }
         val watched = config.secondary == Secondary.SAFETY
         // La métrica de la franja tocada: sin potenciómetro el pulso pasa arriba y la potencia abajo.
         val primary = mutableState.value.primary?.metric ?: config.primary

@@ -38,13 +38,24 @@ Abre **Tempo Guard** desde el menú de apps del Karoo. La pantalla sigue el aspe
 - **Métrica**: la principal (potencia o pulso) y si se vigila también la otra.
 - **Terreno**: pendiente para entrar en subida, para salir de ella y para la bajada, y los segundos que tiene que mantenerse para cambiar.
 - **Límites**: % del FTP y de la FC máx. en llano y en subida, con los W y ppm que suponen según tu perfil, y el repecho (margen y duración).
+- **General**: el interruptor general de los avisos.
 - **Avisos**: desde qué % del límite se pone amarillo, cuántos segundos en rojo antes de avisar y si suena.
 
 Los números se escriben en un recuadro con el teclado numérico, como la FC máxima en los ajustes del Karoo; debajo se indica entre qué valores puede estar cada uno. **Restablecer configuración** vuelve a los valores de la tabla de arriba.
 
+## Interruptor general
+
+En los ajustes, **General → Avisos** enciende o apaga Tempo Guard entero, para las salidas en las que quieras ir a tope. Manda sobre todo, y no se puede cambiar con una actividad grabando o en pausa.
+
+Con los avisos apagados, la pantalla sigue sirviendo como pantalla de datos, con el mismo aspecto:
+- en lugar del % del límite, las **zonas** de potencia y de pulso de tu perfil, como en Karoo Screens;
+- a la izquierda, la **media** de la actividad en lugar del límite, y el número siempre en negro;
+- **AVISO OFF** en la franja de abajo;
+- abajo: pendiente, **ascenso**, cadencia con su media y **VAM** (media de 30 s del Karoo).
+
 ## Encender o apagar el aviso en marcha
 
-Toca **dos veces** la franja de la métrica vigilada (la segunda). Al primer toque sale «¿Apagar aviso?»; si vuelves a tocar en menos de 3 s, cambia y sale «Aviso OFF». Así un roce, con guantes, con lluvia o con el timbre de dos dedos, no lo apaga sin querer. Es el mismo ajuste que **Vigilar pulso** en los ajustes.
+Toca **dos veces** la franja de la métrica vigilada (la segunda). Al primer toque sale «¿Apagar aviso?»; si vuelves a tocar en menos de 3 s, cambia y sale «Aviso OFF». Así un roce, con guantes, con lluvia o con el timbre de dos dedos, no lo apaga sin querer. Es el mismo ajuste que **Vigilar pulso** en los ajustes. Con el interruptor general apagado, el toque no cambia nada.
 
 El SDK del Karoo no tiene un evento de toque para los campos: la franja lleva un `PendingIntent` de Android, que el Karoo 3 entrega al tocarla.
 

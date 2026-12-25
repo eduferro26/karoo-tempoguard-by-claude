@@ -16,6 +16,8 @@
     <string name="screen_average">MEDIA</string>
     <string name="screen_red">En rojo</string>
     <string name="screen_total">TOTAL</string>
+    <string name="screen_ascent">Ascenso</string>
+    <string name="screen_vam">VAM 30 s</string>
 
     <!-- Toque en la franja de la métrica vigilada -->
     <string name="watch_name_heart_rate">Pulso</string>
@@ -28,13 +30,22 @@
     <string name="watch_now_on">Aviso ON</string>
     <string name="watch_now_off_detail">%1$s: ya no avisa</string>
     <string name="watch_now_on_detail">%1$s: vuelve a avisar</string>
+    <string name="alerts_off_title">Avisos apagados</string>
+    <string name="alerts_off_detail">Se cambia en los ajustes</string>
 
     <!-- Ajustes: secciones -->
+    <string name="section_general">General</string>
     <string name="section_metric">Métrica</string>
     <string name="section_terrain">Terreno</string>
     <string name="section_limits">Límites</string>
     <string name="section_alerts">Avisos</string>
     <string name="section_manage">Gestionar</string>
+
+    <!-- Interruptor general -->
+    <string name="alerts_master">Avisos</string>
+    <string name="alerts_master_on">Tempo Guard vigila y avisa</string>
+    <string name="alerts_master_off">Solo pantalla de datos, sin avisos</string>
+    <string name="alerts_master_locked">No se puede cambiar con una actividad en marcha</string>
 
     <!-- Métrica -->
     <string name="primary">Principal</string>
