@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Tempo Guard</string>
     <string name="field_name">Tempo Guard</string>
-    <string name="field_desc">Pantalla completa: potencia y pulso frente al límite del terreno, pendiente, repecho, cadencia y tiempo en rojo. Toca dos veces el pulso para encender o apagar su aviso.</string>
+    <string name="field_desc">Pantalla completa: potencia y pulso frente al límite del terreno, pendiente, repecho, cadencia y tiempo en rojo. Pulsa dos veces el pulso para encender o apagar su aviso.</string>
     <string name="version">Versión %1$s</string>
 
 
@@ -25,7 +25,7 @@
     <!-- El Karoo corta el título hacia los 17 caracteres; el resto va en el detalle. -->
     <string name="tap_again_off">¿Apagar aviso?</string>
     <string name="tap_again_on">¿Encender aviso?</string>
-    <string name="tap_again_detail">%1$s: toca otra vez para confirmar</string>
+    <string name="tap_again_detail">%1$s: pulsa otra vez para confirmar</string>
     <string name="watch_now_off">Aviso OFF</string>
     <string name="watch_now_on">Aviso ON</string>
     <string name="watch_now_off_detail">%1$s: ya no avisa</string>

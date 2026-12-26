@@ -14,7 +14,7 @@ Extensión para el Hammerhead Karoo que te avisa cuando vas por encima de tu rit
 
   Con un FTP de 262 W y una FC máx. de 195 salen 199 / 215 W y 156 / 168 ppm.
 - **Repechos.** En subida puedes pasarte hasta un 5 % (215 → 225 W) durante 30 s seguidos sin que cuente como rojo.
-- **Vigilar la otra métrica.** Si la principal es la potencia, el pulso también tiene su límite y, si lo pasa, avisa (y al revés). Se puede apagar desde los ajustes o tocando dos veces su franja en la pantalla.
+- **Vigilar la otra métrica.** Si la principal es la potencia, el pulso también tiene su límite y, si lo pasa, avisa (y al revés). Se puede apagar desde los ajustes o pulsando dos veces su franja en la pantalla.
 - **Sin potenciómetro** (o si deja de dar datos durante 5 s), pasa solo al pulso.
 - **Pantalla de datos.** Ocupa una página entera, con el estilo Franjas de [Karoo Screens](https://github.com/eduferro26/karoo-screens-by-claude):
   - **Arriba, la métrica principal:** el número grande, su límite a la izquierda y el terreno a la derecha. Debajo, una barra verde, naranja y roja con el % del límite. Si te pasas, el número se pone rojo.
@@ -55,9 +55,9 @@ Con los avisos apagados, la pantalla sigue sirviendo como pantalla de datos, con
 
 ## Encender o apagar el aviso en marcha
 
-Toca **dos veces** la franja de la métrica vigilada (la segunda). Al primer toque sale «¿Apagar aviso?»; si vuelves a tocar en menos de 3 s, cambia y sale «Aviso OFF». Así un roce, con guantes, con lluvia o con el timbre de dos dedos, no lo apaga sin querer. Es el mismo ajuste que **Vigilar pulso** en los ajustes. Con el interruptor general apagado, el toque no cambia nada.
+Pulsa **dos veces** la franja de la métrica vigilada (la segunda). A la primera pulsación sale «¿Apagar aviso?»; si vuelves a pulsar en menos de 3 s, cambia y sale «Aviso OFF». Así un roce, con guantes, con lluvia o con el timbre de dos dedos, no lo apaga sin querer. Es el mismo ajuste que **Vigilar pulso** en los ajustes. Con el interruptor general apagado, la doble pulsación no cambia nada.
 
-El SDK del Karoo no tiene un evento de toque para los campos: la franja lleva un `PendingIntent` de Android, que el Karoo 3 entrega al tocarla.
+El SDK del Karoo no tiene un evento de pulsación para los campos: la franja lleva un `PendingIntent` de Android, que el Karoo 3 entrega al pulsarla.
 
 ## Cómo está organizado
 
@@ -66,7 +66,7 @@ El SDK del Karoo no tiene un evento de toque para los campos: la franja lleva un
 | `GuardModel.kt` | La lógica, sin Android: terreno, límites, colores y cuándo avisar |
 | `GuardEngine.kt` | Escucha los datos del Karoo, se los pasa al modelo y lanza los avisos |
 | `GuardExtension.kt` | El servicio que arranca el Karoo y mantiene vivo el motor |
-| `GuardDataType.kt` | La pantalla de datos, su dibujo y el toque en la franja vigilada |
+| `GuardDataType.kt` | La pantalla de datos, su dibujo y la pulsación en la franja vigilada |
 | `GuardSettings.kt` | Guarda y lee los ajustes |
 | `SettingsActivity.kt` | La pantalla de ajustes |
 | `KarooComponents.kt` | Colores y piezas de las pantallas del Karoo (título, filas, selector, deslizador, volver), las mismas que en Karoo LightControl |
