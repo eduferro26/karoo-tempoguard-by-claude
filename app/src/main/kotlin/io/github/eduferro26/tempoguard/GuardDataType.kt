@@ -144,7 +144,12 @@ data class GuardTheme(
         val DAY = GuardTheme(rgb(0xFFFFFF), rgb(0x0B0B0B), rgb(0x565656), rgb(0x9A9A9A), rgb(0xC4C4C4), rgb(0xB10E40), null)
         val NIGHT = GuardTheme(rgb(0x000000), rgb(0xF2F2F2), rgb(0xA8A8A8), rgb(0x5C5C5C), rgb(0x4A4A4A), rgb(0xFF526E), rgb(0xFFFFFF))
         val GREEN = rgb(0x0B810B)
+        /** Etiqueta «3s», como en karoo-screens. */
         val ORANGE = rgb(0xCA6A15)
+
+        /** Tramo de aviso de la barra: ámbar estándar, con el texto en negro para que se lea. */
+        val AMBER = rgb(0xFFBF00)
+        val BLACK = rgb(0x000000)
         val RED = rgb(0xB10E40)
         val WHITE = rgb(0xFFFFFF)
 
@@ -359,7 +364,7 @@ class GuardPainter(
                     Status.OVER -> 2
                     else -> null
                 }
-            val colors = listOf(GuardTheme.GREEN, GuardTheme.ORANGE, GuardTheme.RED)
+            val colors = listOf(GuardTheme.GREEN, GuardTheme.AMBER, GuardTheme.RED)
             val big = 118f
             val small = (REF_WIDTH - 2 * MARGIN - big - 2 * GAP) / 2
             val idle = (REF_WIDTH - 2 * MARGIN - 2 * GAP) / 3
@@ -384,7 +389,7 @@ class GuardPainter(
                     }
                 }
                 val percent = (value * 100.0 / limit).roundToInt()
-                write("$percent %", x + big / 2, y + 36f, 36f, Paint.Align.CENTER, if (active) GuardTheme.WHITE else theme.ink)
+                write("$percent %", x + big / 2, y + 36f, 36f, Paint.Align.CENTER, if (!active) theme.ink else if (index == 1) GuardTheme.BLACK else GuardTheme.WHITE)
                 pointer(x + big * progress(percent, index), y + 47f)
                 x += big + GAP
             }

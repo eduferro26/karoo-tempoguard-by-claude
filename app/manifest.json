@@ -7,5 +7,5 @@
     "latestVersionCode": 1,
     "developer": "eduferro26",
     "description": "Avisa cuando te pasas de potencia o pulso, con un límite para el llano y otro para las subidas.",
-    "releaseNotes": "Interruptor general de avisos en los ajustes, que no se cambia en marcha. Apagado, la pantalla muestra zonas, medias, ascenso y VAM."
+    "releaseNotes": "Repaso de estilo: el tramo de aviso de la barra pasa a ámbar, el interruptor general se llama «Monitorear», «pulsa» en todos los textos y el texto del margen del repecho es más claro."
 }
