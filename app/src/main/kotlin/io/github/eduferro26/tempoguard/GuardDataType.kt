@@ -147,8 +147,8 @@ data class GuardTheme(
         /** Etiqueta «3s», como en karoo-screens. */
         val ORANGE = rgb(0xCA6A15)
 
-        /** Tramo de aviso de la barra: ámbar estándar, con el texto en negro para que se lea. */
-        val AMBER = rgb(0xFFBF00)
+        /** Tramo de aviso de la barra: el amarillo de la zona 3, con el texto en negro para que se lea. */
+        val YELLOW = rgb(0xCAA315)
         val BLACK = rgb(0x000000)
         val RED = rgb(0xB10E40)
         val WHITE = rgb(0xFFFFFF)
@@ -364,7 +364,7 @@ class GuardPainter(
                     Status.OVER -> 2
                     else -> null
                 }
-            val colors = listOf(GuardTheme.GREEN, GuardTheme.AMBER, GuardTheme.RED)
+            val colors = listOf(GuardTheme.GREEN, GuardTheme.YELLOW, GuardTheme.RED)
             val big = 118f
             val small = (REF_WIDTH - 2 * MARGIN - big - 2 * GAP) / 2
             val idle = (REF_WIDTH - 2 * MARGIN - 2 * GAP) / 3
