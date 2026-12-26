@@ -83,7 +83,7 @@
     <string name="burst_desc">En subida deja pasar del límite un rato sin ponerse en rojo.</string>
     <string name="burst_summary">+%1$d %% durante %2$d s</string>
     <string name="burst_margin">Margen</string>
-    <string name="burst_margin_desc">Hasta %1$s por encima del límite de subida (+%2$d %%).</string>
+    <string name="burst_margin_desc">Hasta %1$s, un %2$d %% por encima del límite de subida.</string>
     <string name="burst_margin_desc_no_ftp">Hasta un %1$d %% por encima del límite de subida.</string>
     <string name="burst_duration">Duración</string>
     <string name="burst_duration_desc">Como mucho %1$d s seguidos; después cuenta como rojo.</string>
