@@ -45,7 +45,7 @@ Los números se escriben en un recuadro con el teclado numérico, como la FC má
 
 ## Interruptor general
 
-En los ajustes, **General → Avisos** enciende o apaga Tempo Guard entero, para las salidas en las que quieras ir a tope. Manda sobre todo, y no se puede cambiar con una actividad grabando o en pausa.
+En los ajustes, **General → Monitorear** enciende o apaga Tempo Guard entero, para las salidas en las que quieras ir a tope. Manda sobre todo, y no se puede cambiar con una actividad grabando o en pausa.
 
 Con los avisos apagados, la pantalla sigue sirviendo como pantalla de datos, con el mismo aspecto:
 - en lugar del % del límite, las **zonas** de potencia y de pulso de tu perfil, como en Karoo Screens;

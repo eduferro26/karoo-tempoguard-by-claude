@@ -42,7 +42,7 @@
     <string name="section_manage">Gestionar</string>
 
     <!-- Interruptor general -->
-    <string name="alerts_master">Avisos</string>
+    <string name="alerts_master">Monitorear</string>
     <string name="alerts_master_on">Tempo Guard vigila y avisa</string>
     <string name="alerts_master_off">Solo pantalla de datos, sin avisos</string>
     <string name="alerts_master_locked">No se puede cambiar con una actividad en marcha</string>
