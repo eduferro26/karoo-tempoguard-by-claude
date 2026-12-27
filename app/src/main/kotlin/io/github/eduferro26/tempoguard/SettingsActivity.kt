@@ -222,24 +222,24 @@ private fun MainPage(
             onCheckedChange = { onChange(config.copy(sound = it)) },
         )
 
-        KarooSectionHeader(stringResource(R.string.section_manage))
-        KarooRow(
-            label = stringResource(if (confirmReset) R.string.reset_confirm else R.string.reset),
-            icon = Icons.Outlined.Refresh,
-            subLabel = stringResource(R.string.reset_desc),
-            onClick = {
-                // El interruptor general y el estilo no se tocan al restablecer: son modos, no ajustes finos.
-                if (confirmReset) onChange(GuardConfig(alertsOn = config.alertsOn, style = config.style))
-                confirmReset = !confirmReset
-            },
-        )
-
         KarooSectionHeader(stringResource(R.string.section_screen))
         KarooRow(
             label = stringResource(R.string.style),
             icon = Icons.Outlined.Dashboard,
             value = stringResource(config.style.label),
             onClick = { open(SettingsPage.STYLE) },
+        )
+
+        KarooSectionHeader(stringResource(R.string.section_manage))
+        KarooRow(
+            label = stringResource(if (confirmReset) R.string.reset_confirm else R.string.reset),
+            icon = Icons.Outlined.Refresh,
+            subLabel = stringResource(R.string.reset_desc),
+            onClick = {
+                // El interruptor general no se toca al restablecer: es un modo, no un ajuste fino.
+                if (confirmReset) onChange(GuardConfig(alertsOn = config.alertsOn))
+                confirmReset = !confirmReset
+            },
         )
 
         Spacer(modifier = Modifier.height(16.dp))

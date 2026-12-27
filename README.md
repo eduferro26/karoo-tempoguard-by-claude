@@ -41,8 +41,9 @@ Abre **Tempo Guard** desde el menú de apps del Karoo. La pantalla sigue el aspe
 - **General**: el interruptor general de los avisos.
 - **Avisos**: desde qué % del límite se pone amarillo, cuántos segundos en rojo antes de avisar y si suena.
 - **Pantalla**: el estilo de la pantalla de datos, Franjas o Cuadro, eligiendo con una muestra de cada uno.
+- **Gestionar**: restablecer la configuración.
 
-Los números se escriben en un recuadro con el teclado numérico, como la FC máxima en los ajustes del Karoo; debajo se indica entre qué valores puede estar cada uno. **Restablecer configuración** vuelve a los valores de la tabla de arriba, salvo el interruptor general y el estilo.
+Los números se escriben en un recuadro con el teclado numérico, como la FC máxima en los ajustes del Karoo; debajo se indica entre qué valores puede estar cada uno. **Restablecer configuración** vuelve a los valores de la tabla de arriba y al estilo Franjas, salvo el interruptor general.
 
 ## Interruptor general
 
