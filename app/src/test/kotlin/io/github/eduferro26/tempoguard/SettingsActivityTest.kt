@@ -44,7 +44,6 @@ class SettingsActivityTest {
     @Test
     fun `cada pagina a la escala del Karoo`() {
         SettingsPage.entries.forEach { capture("ajustes_${it.name.lowercase()}", it) }
-        capture("ajustes_burst_apagado", SettingsPage.BURST, GuardConfig(burstPercent = 0))
         capture("ajustes_main_sin_perfil", SettingsPage.MAIN, profile = Profile())
         capture("ajustes_main_pulso", SettingsPage.MAIN, GuardConfig(primary = Metric.HEART_RATE, secondary = Secondary.OFF))
         capture("ajustes_main_avisos_off", SettingsPage.MAIN, GuardConfig(alertsOn = false))
@@ -67,7 +66,6 @@ class SettingsActivityTest {
                 climbExitGrade = 3.0,
                 descentGrade = -2.5,
                 terrainSeconds = 30,
-                burstPercent = 0,
                 alertDelaySeconds = 20,
                 sound = false,
             )

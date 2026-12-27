@@ -240,7 +240,16 @@ class GuardPainter(
             next(BIG_HEIGHT)
             cell(context.getString(R.string.screen_grade), state.grade?.let { decimal(it) }, "%", LEFT)
             if (alertsOn) {
-                cell(context.getString(R.string.screen_burst), state.burstLeft?.toString(), "s", RIGHT)
+                // Sin subida de ClimbER no hay cima: «--» y sin dato al lado.
+                val left = state.climbElevationLeft
+                cell(
+                    context.getString(R.string.screen_climb_left),
+                    left?.let { elevation(it) },
+                    elevationUnit(),
+                    RIGHT,
+                    side = state.climbDistanceLeft?.takeIf { left != null }?.let { distanceUnit() to distance(it) },
+                    end = REF_WIDTH - MARGIN,
+                )
             } else {
                 cell(context.getString(R.string.screen_ascent), state.ascent?.let { elevation(it) }, elevationUnit(), RIGHT)
             }
@@ -272,6 +281,11 @@ class GuardPainter(
             (if (state.profile.imperialElevation) (meters * FEET_PER_METER).roundToInt() else meters).toString()
 
         private fun elevationUnit(): String = if (state.profile.imperialElevation) "ft" else "m"
+
+        /** Distancia en km o millas, con un decimal: «1,8». */
+        private fun distance(meters: Int): String = decimal(meters / if (state.profile.imperialDistance) METERS_PER_MILE else 1000.0)
+
+        private fun distanceUnit(): String = if (state.profile.imperialDistance) "MI" else "KM"
 
         private fun next(height: Float) {
             top += height
@@ -519,6 +533,7 @@ class GuardPainter(
         private const val RIGHT = REF_WIDTH / 2 + 24f
         private const val NO_VALUE = "--"
         private const val FEET_PER_METER = 3.28084
+        private const val METERS_PER_MILE = 1609.344
 
         private fun decimal(value: Double) = String.format(Locale.forLanguageTag("es"), "%.1f", value)
 

@@ -23,8 +23,6 @@ class GuardSettings(context: Context) {
             climbPowerPercent = prefs.getInt(CLIMB_POWER, d.climbPowerPercent),
             flatHeartRatePercent = prefs.getInt(FLAT_HR, d.flatHeartRatePercent),
             climbHeartRatePercent = prefs.getInt(CLIMB_HR, d.climbHeartRatePercent),
-            burstPercent = prefs.getInt(BURST_PERCENT, d.burstPercent),
-            burstSeconds = prefs.getInt(BURST_SECONDS, d.burstSeconds),
             warningPercent = prefs.getInt(WARNING, d.warningPercent),
             alertDelaySeconds = prefs.getInt(ALERT_DELAY, d.alertDelaySeconds),
             sound = prefs.getBoolean(SOUND, d.sound),
@@ -45,8 +43,6 @@ class GuardSettings(context: Context) {
             .putInt(CLIMB_POWER, config.climbPowerPercent)
             .putInt(FLAT_HR, config.flatHeartRatePercent)
             .putInt(CLIMB_HR, config.climbHeartRatePercent)
-            .putInt(BURST_PERCENT, config.burstPercent)
-            .putInt(BURST_SECONDS, config.burstSeconds)
             .putInt(WARNING, config.warningPercent)
             .putInt(ALERT_DELAY, config.alertDelaySeconds)
             .putBoolean(SOUND, config.sound)
@@ -81,8 +77,6 @@ class GuardSettings(context: Context) {
         const val CLIMB_POWER = "climb_power_percent"
         const val FLAT_HR = "flat_hr_percent"
         const val CLIMB_HR = "climb_hr_percent"
-        const val BURST_PERCENT = "burst_percent"
-        const val BURST_SECONDS = "burst_seconds"
         const val WARNING = "warning_percent"
         const val ALERT_DELAY = "alert_delay_seconds"
         const val SOUND = "sound"

@@ -28,7 +28,6 @@ import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Terrain
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.WarningAmber
-import androidx.compose.material.icons.outlined.Whatshot
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -103,7 +102,7 @@ class SettingsActivity : ComponentActivity() {
 }
 
 /** Páginas interiores; cada una se abre desde su fila, como «Alertas de audio» en el Karoo. */
-enum class SettingsPage { MAIN, PRIMARY, CLIMB_ENTER, CLIMB_EXIT, DESCENT, TERRAIN_TIME, FLAT, CLIMB, BURST, WARNING, ALERT_DELAY }
+enum class SettingsPage { MAIN, PRIMARY, CLIMB_ENTER, CLIMB_EXIT, DESCENT, TERRAIN_TIME, FLAT, CLIMB, WARNING, ALERT_DELAY }
 
 @Composable
 fun SettingsScreen(
@@ -128,7 +127,6 @@ fun SettingsScreen(
             SettingsPage.TERRAIN_TIME -> TerrainTimePage(config, onChange)
             SettingsPage.FLAT -> LimitsPage(stringResource(R.string.flat), climb = false, config, profile, onChange)
             SettingsPage.CLIMB -> LimitsPage(stringResource(R.string.climb), climb = true, config, profile, onChange)
-            SettingsPage.BURST -> BurstPage(config, profile, onChange)
             SettingsPage.WARNING -> WarningPage(config, onChange)
             SettingsPage.ALERT_DELAY -> AlertDelayPage(config, onChange)
         }
@@ -219,13 +217,6 @@ private fun MainPage(
             icon = Icons.Outlined.Terrain,
             subLabel = limitsSummary(config.climbPowerPercent, config.climbHeartRatePercent, profile),
             onClick = { open(SettingsPage.CLIMB) },
-        )
-        KarooRow(
-            label = stringResource(R.string.burst),
-            icon = Icons.Outlined.Whatshot,
-            subLabel = if (config.burstOn) stringResource(R.string.burst_summary, config.burstPercent, config.burstSeconds) else null,
-            value = onOff(config.burstOn),
-            onClick = { open(SettingsPage.BURST) },
         )
 
         KarooSectionHeader(stringResource(R.string.section_alerts))
@@ -389,48 +380,6 @@ private fun LimitsPage(
 }
 
 @Composable
-private fun BurstPage(
-    config: GuardConfig,
-    profile: Profile,
-    onChange: (GuardConfig) -> Unit,
-) {
-    val title = stringResource(R.string.burst)
-    val defaults = GuardConfig()
-    val marginRange = 1.0..15.0
-    val durationRange = 5.0..120.0
-    KarooPage(title) {
-        KarooHeading(title, Icons.Outlined.Whatshot)
-        KarooOnOff(config.burstOn) { on ->
-            onChange(
-                if (on) {
-                    config.copy(
-                        burstPercent = config.burstPercent.takeIf { it > 0 } ?: defaults.burstPercent,
-                        burstSeconds = config.burstSeconds.takeIf { it > 0 } ?: defaults.burstSeconds,
-                    )
-                } else {
-                    config.copy(burstPercent = 0)
-                },
-            )
-        }
-        KarooDescription(stringResource(R.string.burst_desc))
-        if (config.burstOn) {
-            KarooNumberBlock {
-                NumberRow(stringResource(R.string.burst_margin), stringResource(R.string.unit_over_limit), config.burstPercent.toDouble(), marginRange, 1.0) {
-                    onChange(config.copy(burstPercent = it.roundToInt()))
-                }
-            }
-            KarooDescription(burstDescription(config.burstPercent, config, profile) + " " + rangeHint(marginRange, "%"))
-            KarooNumberBlock {
-                NumberRow(stringResource(R.string.burst_duration), stringResource(R.string.unit_seconds), config.burstSeconds.toDouble(), durationRange, 1.0) {
-                    onChange(config.copy(burstSeconds = it.roundToInt()))
-                }
-            }
-            KarooDescription(stringResource(R.string.burst_duration_desc, config.burstSeconds) + " " + rangeHint(durationRange, "s"))
-        }
-    }
-}
-
-@Composable
 private fun WarningPage(
     config: GuardConfig,
     onChange: (GuardConfig) -> Unit,
@@ -528,8 +477,6 @@ private fun snap(
     return (Math.round(snapped * 10) / 10.0).coerceIn(range.start, range.endInclusive)
 }
 
-private val GuardConfig.burstOn get() = burstPercent > 0 && burstSeconds > 0
-
 private fun metricIcon(metric: Metric): ImageVector = if (metric == Metric.POWER) Icons.Outlined.Bolt else Icons.Outlined.FavoriteBorder
 
 @Composable
@@ -570,19 +517,3 @@ private fun heartRateDescription(
 ): String =
     percentOf(profile.maxHeartRate, percent)?.let { stringResource(R.string.limit_hr_desc, percent, it) }
         ?: stringResource(R.string.limit_hr_no_max, percent)
-
-/** Hasta dónde llega el repecho, con el límite de subida de la métrica principal. */
-@Composable
-private fun burstDescription(
-    burstPercent: Int,
-    config: GuardConfig,
-    profile: Profile,
-): String {
-    val power = config.primary == Metric.POWER
-    val limit =
-        if (power) percentOf(profile.ftp, config.climbPowerPercent) else percentOf(profile.maxHeartRate, config.climbHeartRatePercent)
-    limit ?: return stringResource(R.string.burst_margin_desc_no_ftp, burstPercent)
-    val top = (limit * (100 + burstPercent) / 100.0).toInt()
-    val shown = stringResource(if (power) R.string.watts else R.string.bpm, top)
-    return stringResource(R.string.burst_margin_desc, shown, burstPercent)
-}

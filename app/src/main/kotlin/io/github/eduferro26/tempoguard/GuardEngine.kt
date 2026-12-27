@@ -48,6 +48,15 @@ class GuardEngine(
         consumers += stream(DataType.Type.AVERAGE_HR) { time, value -> onAverageHeartRate(time, value) }
         consumers += stream(DataType.Type.ELEVATION_GAIN) { time, value -> onAscent(time, value) }
         consumers += stream(DataType.Type.AVERAGE_VERTICAL_SPEED_30S) { time, value -> onVam(time, value) }
+        // ClimbER: dentro de una subida, el terreno no sale de SUBIDA por un descanso. Funciona sin ruta.
+        consumers +=
+            karoo.addConsumer(OnStreamState.StartStreaming(DataType.Type.CLIMB)) { event: OnStreamState ->
+                val values = (event.state as? StreamState.Streaming)?.dataPoint?.values.orEmpty()
+                // Fuera de una subida no llega nada, o llega a 0: las dos cosas son «sin subida».
+                val elevation = values[DataType.Field.ELEVATION_TO_TOP]?.takeIf { it > 0 }
+                val distance = values[DataType.Field.DISTANCE_TO_TOP]?.takeIf { it > 0 }
+                update { onClimb(elevation, distance) }
+            }
         consumers +=
             karoo.addConsumer { user: UserProfile ->
                 update {
@@ -58,6 +67,7 @@ class GuardEngine(
                             powerZones = user.powerZones.map { it.min },
                             heartRateZones = user.heartRateZones.map { it.min },
                             imperialElevation = user.preferredUnit.elevation == UserProfile.PreferredUnit.UnitType.IMPERIAL,
+                            imperialDistance = user.preferredUnit.distance == UserProfile.PreferredUnit.UnitType.IMPERIAL,
                         )
                 }
             }

@@ -7,5 +7,5 @@
     "latestVersionCode": 1,
     "developer": "eduferro26",
     "description": "Avisa cuando te pasas de potencia o pulso, con un límite para el llano y otro para las subidas.",
-    "releaseNotes": "Repaso de estilo: el tramo de aviso de la barra pasa a amarillo, el interruptor general se llama «Monitorear», «pulsa» en todos los textos y el texto del margen del repecho es más claro."
+    "releaseNotes": "Usa ClimbER: dentro de una subida, un descanso ya no cambia el terreno. «A la cima» sustituye a Repecho, que desaparece de los ajustes y de la pantalla."
 }

@@ -53,10 +53,6 @@ data class GuardConfig(
     val climbPowerPercent: Int = 82,
     val flatHeartRatePercent: Int = 80,
     val climbHeartRatePercent: Int = 86,
-    /** Tolerancia de repecho: en subida se puede pasar del límite hasta este % ... */
-    val burstPercent: Int = 5,
-    /** ... durante estos segundos seguidos, en amarillo. 0 la desactiva. */
-    val burstSeconds: Int = 30,
     /** Amarillo a partir de este % del límite. */
     val warningPercent: Int = 95,
     /** Segundos seguidos en rojo antes de avisar. */
@@ -73,6 +69,8 @@ data class Profile(
     val heartRateZones: List<Int> = emptyList(),
     /** Desnivel y VAM en pies en lugar de metros. */
     val imperialElevation: Boolean = false,
+    /** Distancias en millas en lugar de kilómetros. */
+    val imperialDistance: Boolean = false,
 )
 
 data class Reading(
@@ -97,8 +95,10 @@ data class GuardState(
     val watched: Boolean = true,
     /** Pendiente suavizada, en %. */
     val grade: Double? = null,
-    /** Segundos de repecho que quedan; null si la tolerancia está apagada. */
-    val burstLeft: Int? = null,
+    /** Desnivel que falta hasta la cima de la subida de ClimbER, en metros; null fuera de una subida. */
+    val climbElevationLeft: Int? = null,
+    /** Distancia que falta hasta la cima, en metros. */
+    val climbDistanceLeft: Int? = null,
     /** Segundos seguidos en rojo ahora mismo. */
     val redSeconds: Int = 0,
     /** Segundos en rojo acumulados en la actividad que se graba. */
@@ -134,7 +134,8 @@ data class GuardState(
                 secondary = Reading(Metric.HEART_RATE, 158, 168, Status.OK),
                 status = Status.NEAR,
                 grade = 5.8,
-                burstLeft = 30,
+                climbElevationLeft = 186,
+                climbDistanceLeft = 1_800,
                 totalRedSeconds = 214,
                 cadence = 88,
                 averageCadence = 85,
@@ -182,7 +183,8 @@ class GuardModel(
     private var ascent: Sample? = null
     private var vam: Sample? = null
     private var grade: Double? = null
-    private var burstSince: Long? = null
+    /** Subida en curso según ClimbER. No caduca por tiempo: parado en un descanso puede no llegar nada. */
+    private var climb: Climb? = null
     private var redSince: Long? = null
     private var alerted = false
     private var overSince: Long? = null
@@ -249,6 +251,17 @@ class GuardModel(
         if (bpm != null) averageHeartRate = Sample(time, bpm)
     }
 
+    /**
+     * Subida de ClimbER: lo que falta hasta la cima. Con los dos null, no hay subida en curso. Funciona
+     * con ruta y sin ella.
+     */
+    fun onClimb(
+        elevationLeft: Double?,
+        distanceLeft: Double?,
+    ) {
+        climb = if (elevationLeft == null && distanceLeft == null) null else Climb(elevationLeft, distanceLeft)
+    }
+
     /** Ascenso acumulado, en metros. */
     fun onAscent(
         time: Long,
@@ -271,7 +284,10 @@ class GuardModel(
     ) {
         val target =
             when {
+                // La bajada manda siempre: un desvío cuesta abajo sale de la subida aunque ClimbER aún no la suelte.
                 grade <= config.descentGrade -> Terrain.DESCENT
+                // Dentro de una subida de ClimbER, un descanso o un tramo llano no la cortan.
+                climb != null -> Terrain.CLIMB
                 grade >= config.climbEnterGrade -> Terrain.CLIMB
                 // Histéresis: una vez en subida, se sigue en ella hasta bajar del umbral de salida.
                 terrain == Terrain.CLIMB && grade >= config.climbExitGrade -> Terrain.CLIMB
@@ -297,11 +313,10 @@ class GuardModel(
         val primaryMetric = if (usePower) Metric.POWER else Metric.HEART_RATE
         val secondaryMetric = if (usePower) Metric.HEART_RATE else Metric.POWER
 
-        val primary = reading(primaryMetric, time, tolerant = true)
-        if (primary?.status != Status.OVER && primary?.status != Status.NEAR) burstSince = null
+        val primary = reading(primaryMetric, time)
         // La secundaria se muestra siempre; solo cuenta para el color y el aviso si se vigila.
         val watched = config.secondary == Secondary.SAFETY
-        val secondary = reading(secondaryMetric, time, tolerant = false)?.takeIf { it.value != null }
+        val secondary = reading(secondaryMetric, time)?.takeIf { it.value != null }
 
         val status =
             when {
@@ -318,7 +333,8 @@ class GuardModel(
                 status = status,
                 watched = watched,
                 grade = grade,
-                burstLeft = burstLeft(time),
+                climbElevationLeft = climb?.elevationLeft?.roundToInt(),
+                climbDistanceLeft = climb?.distanceLeft?.roundToInt(),
                 redSeconds = overSince?.let { ((time - it) / 1000).toInt() } ?: 0,
                 totalRedSeconds = (totalRedMs / 1000).toInt(),
                 cadence = cadence?.takeIf { it.isFresh(time) }?.value?.roundToInt(),
@@ -345,13 +361,6 @@ class GuardModel(
         // Un hueco largo sin datos no cuenta entero: como mucho lo que tarda un dato en darse por perdido.
         if (over && recording && previous != null) totalRedMs += (time - previous).coerceIn(0, STALE_MS)
         lastEvaluation = time
-    }
-
-    /** Lo que queda de la tolerancia de repecho; entera mientras no se esté gastando. */
-    private fun burstLeft(time: Long): Int? {
-        if (config.burstPercent <= 0 || config.burstSeconds <= 0) return null
-        val used = burstSince?.let { ((time - it) / 1000).toInt() } ?: 0
-        return (config.burstSeconds - used).coerceAtLeast(0)
     }
 
     private fun checkAlert(
@@ -383,7 +392,6 @@ class GuardModel(
     private fun reading(
         metric: Metric,
         time: Long,
-        tolerant: Boolean,
     ): Reading? {
         val limit = limit(metric) ?: return null
         val sample = if (metric == Metric.POWER) power else heartRate
@@ -392,7 +400,6 @@ class GuardModel(
             when {
                 terrain == Terrain.DESCENT -> Status.DESCENT
                 value == null -> Status.NO_DATA
-                tolerant -> classifyWithBurst(value, limit, time)
                 else -> classify(value, limit)
             }
         return Reading(metric, value, if (terrain == Terrain.DESCENT) null else limit, status)
@@ -417,23 +424,12 @@ class GuardModel(
             else -> Status.OK
         }
 
-    /** Como [classify], pero en subida deja pasar un repecho corto en amarillo. */
-    private fun classifyWithBurst(
-        value: Int,
-        limit: Int,
-        time: Long,
-    ): Status {
-        val plain = classify(value, limit)
-        if (plain != Status.OVER || terrain != Terrain.CLIMB || config.burstPercent <= 0 || config.burstSeconds <= 0) {
-            burstSince = null
-            return plain
-        }
-        val since = burstSince ?: time.also { burstSince = it }
-        val withinBand = value <= limit * (100 + config.burstPercent) / 100.0
-        return if (withinBand && time - since < config.burstSeconds * 1000L) Status.NEAR else Status.OVER
-    }
-
     private fun Sample?.isFresh(time: Long) = this != null && time - this.time <= STALE_MS
+
+    private data class Climb(
+        val elevationLeft: Double?,
+        val distanceLeft: Double?,
+    )
 
     private data class Sample(
         val time: Long,

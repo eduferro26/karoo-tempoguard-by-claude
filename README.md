@@ -13,13 +13,13 @@ Extensión para el Hammerhead Karoo que te avisa cuando vas por encima de tu rit
   | Subida | 82 % FTP | 86 % FC máx. |
 
   Con un FTP de 262 W y una FC máx. de 195 salen 199 / 215 W y 156 / 168 ppm.
-- **Repechos.** En subida puedes pasarte hasta un 5 % (215 → 225 W) durante 30 s seguidos sin que cuente como rojo.
+- **Subidas de ClimbER.** Dentro de una subida que detecta ClimbER, con ruta o sin ella, el terreno se queda en SUBIDA hasta la cima aunque haya un descanso. Si te desvías cuesta abajo, la pendiente manda y pasa a BAJADA.
 - **Vigilar la otra métrica.** Si la principal es la potencia, el pulso también tiene su límite y, si lo pasa, avisa (y al revés). Se puede apagar desde los ajustes o pulsando dos veces su franja en la pantalla.
 - **Sin potenciómetro** (o si deja de dar datos durante 5 s), pasa solo al pulso.
 - **Pantalla de datos.** Ocupa una página entera, con el estilo Franjas de [Karoo Screens](https://github.com/eduferro26/karoo-screens-by-claude):
   - **Arriba, la métrica principal:** el número grande, su límite a la izquierda y el terreno a la derecha. Debajo, una barra verde, naranja y roja con el % del límite. Si te pasas, el número se pone rojo.
   - **Debajo, la vigilada:** igual, con **AVISO ON/OFF** a la derecha. Sin vigilar, la barra va en gris.
-  - **Abajo:** pendiente, repecho que queda, cadencia con su media, y segundos seguidos en rojo con el total de la actividad.
+  - **Abajo:** pendiente, lo que falta a la cima (desnivel y distancia, de ClimbER), cadencia con su media, y segundos seguidos en rojo con el total de la actividad.
 - **Aviso.** Si sigues en rojo 15 s mientras grabas la actividad, sale un aviso del tipo «Afloja: 224 W», con «Límite 215 W en subida» debajo, y suena un pitido doble. No se repite hasta que salgas del rojo.
 
 ## Instalar
@@ -37,7 +37,7 @@ Abre **Tempo Guard** desde el menú de apps del Karoo. La pantalla sigue el aspe
 
 - **Métrica**: la principal (potencia o pulso) y si se vigila también la otra.
 - **Terreno**: pendiente para entrar en subida, para salir de ella y para la bajada, y los segundos que tiene que mantenerse para cambiar.
-- **Límites**: % del FTP y de la FC máx. en llano y en subida, con los W y ppm que suponen según tu perfil, y el repecho (margen y duración).
+- **Límites**: % del FTP y de la FC máx. en llano y en subida, con los W y ppm que suponen según tu perfil.
 - **General**: el interruptor general de los avisos.
 - **Avisos**: desde qué % del límite se pone amarillo, cuántos segundos en rojo antes de avisar y si suena.
 
@@ -71,7 +71,7 @@ El SDK del Karoo no tiene un evento de pulsación para los campos: la franja lle
 | `SettingsActivity.kt` | La pantalla de ajustes |
 | `KarooComponents.kt` | Colores y piezas de las pantallas del Karoo (título, filas, selector, deslizador, volver), las mismas que en Karoo LightControl |
 
-Los tests comprueban el modelo (histéresis, retraso del aviso, cambio a pulso, bajada, repechos, tiempo en rojo) y dibujan la pantalla de datos de día y de noche y cada página de ajustes a la escala del Karoo; las imágenes quedan en `app/build/capturas` y en el artefacto `capturas` de cada compilación.
+Los tests comprueban el modelo (histéresis, retraso del aviso, cambio a pulso, bajada, subidas de ClimbER, tiempo en rojo) y dibujan la pantalla de datos de día y de noche y cada página de ajustes a la escala del Karoo; las imágenes quedan en `app/build/capturas` y en el artefacto `capturas` de cada compilación.
 
 Cada push a la rama por defecto publica una versión con `karoo-tempoguard.apk` y el `manifest.json` que lee el Karoo para actualizar.
 

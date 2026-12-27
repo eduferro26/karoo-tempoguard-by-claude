@@ -207,14 +207,39 @@ class GuardModelTest {
     }
 
     @Test
-    fun `repecho que queda`() {
+    fun `en subida pasarse del limite es rojo desde el primer vatio`() {
         climb()
-        assertEquals(30, ride(1, grade = 6.0, watts = 200.0).state.burstLeft)
-        assertEquals(21, ride(10, grade = 6.0, watts = 225.0).state.burstLeft)
-        assertEquals(0, ride(30, grade = 6.0, watts = 225.0).state.burstLeft)
-        assertEquals(30, ride(1, grade = 6.0, watts = 200.0).state.burstLeft)
-        model.config = model.config.copy(burstPercent = 0)
-        assertNull(ride(1, grade = 6.0).state.burstLeft)
+        assertEquals(Status.OVER, ride(1, grade = 6.0, watts = 216.0).state.status)
+    }
+
+    @Test
+    fun `dentro de una subida de ClimbER un descanso no cambia el terreno`() {
+        model.onClimb(elevationLeft = 186.0, distanceLeft = 1_800.0)
+        climb()
+        // Un descanso llano de 2 min a mitad de subida: sigue en subida.
+        val state = ride(120, grade = 0.5).state
+        assertEquals(Terrain.CLIMB, state.terrain)
+        assertEquals(186, state.climbElevationLeft)
+        assertEquals(1_800, state.climbDistanceLeft)
+        // Al coronar, ClimbER suelta la subida y vuelve la pendiente: llano tras 25 s.
+        model.onClimb(elevationLeft = null, distanceLeft = null)
+        assertNull(ride(1, grade = 0.5).state.climbElevationLeft)
+        assertEquals(Terrain.FLAT, ride(25, grade = 0.5).state.terrain)
+    }
+
+    @Test
+    fun `un desvio cuesta abajo sale de la subida aunque ClimbER no la suelte`() {
+        model.onClimb(elevationLeft = 186.0, distanceLeft = 1_800.0)
+        climb()
+        assertEquals(Terrain.DESCENT, ride(30, grade = -5.0).state.terrain)
+    }
+
+    @Test
+    fun `ClimbER pasa a subida aunque la pendiente no llegue al umbral`() {
+        model.onClimb(elevationLeft = 60.0, distanceLeft = 900.0)
+        ride(20, grade = 2.0)
+        assertEquals(Terrain.FLAT, model.terrain)
+        assertEquals(Terrain.CLIMB, ride(10, grade = 2.0).state.terrain)
     }
 
     @Test

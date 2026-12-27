@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Tempo Guard</string>
     <string name="field_name">Tempo Guard</string>
-    <string name="field_desc">Pantalla completa: potencia y pulso frente al límite del terreno, pendiente, repecho, cadencia y tiempo en rojo. Pulsa dos veces el pulso para encender o apagar su aviso.</string>
+    <string name="field_desc">Pantalla completa: potencia y pulso frente al límite del terreno, pendiente, lo que falta a la cima, cadencia y tiempo en rojo. Pulsa dos veces el pulso para encender o apagar su aviso.</string>
     <string name="version">Versión %1$s</string>
 
 
@@ -11,7 +11,7 @@
     <string name="screen_terrain">TERRENO</string>
     <string name="screen_alert">AVISO</string>
     <string name="screen_grade">Pendiente</string>
-    <string name="screen_burst">Repecho</string>
+    <string name="screen_climb_left">A la cima</string>
     <string name="screen_cadence">Cadencia</string>
     <string name="screen_average">MEDIA</string>
     <string name="screen_red">En rojo</string>
@@ -65,7 +65,7 @@
     <string name="descent">Bajada desde</string>
     <string name="descent_desc">Pasa a bajada cuando la pendiente baja del %1$s durante %2$d s. En bajada no avisa.</string>
     <string name="terrain_time">Tiempo para cambiar</string>
-    <string name="terrain_time_desc">Lo que tiene que durar una pendiente para cambiar de terreno: %1$d s. Así un repecho corto no cambia el límite.</string>
+    <string name="terrain_time_desc">Lo que tiene que durar una pendiente para cambiar de terreno: %1$d s. Así un repecho corto no cambia el límite. Dentro de una subida de ClimbER sigue en subida hasta la cima, salvo que baje.</string>
 
     <!-- Límites -->
     <string name="flat">Llano</string>
@@ -79,14 +79,6 @@
     <string name="bpm">%1$d ppm</string>
     <string name="percent_ftp">%1$d %% FTP</string>
     <string name="percent_max_hr">%1$d %% FC máx.</string>
-    <string name="burst">Repecho</string>
-    <string name="burst_desc">En subida deja pasar del límite un rato sin ponerse en rojo.</string>
-    <string name="burst_summary">+%1$d %% durante %2$d s</string>
-    <string name="burst_margin">Margen</string>
-    <string name="burst_margin_desc">Hasta %1$s, un %2$d %% por encima del límite de subida.</string>
-    <string name="burst_margin_desc_no_ftp">Hasta un %1$d %% por encima del límite de subida.</string>
-    <string name="burst_duration">Duración</string>
-    <string name="burst_duration_desc">Como mucho %1$d s seguidos; después cuenta como rojo.</string>
 
     <!-- Avisos -->
     <string name="warning">Amarillo desde</string>
@@ -102,7 +94,6 @@
     <string name="unit_seconds_red">segundos en rojo</string>
     <string name="unit_ftp">% del FTP</string>
     <string name="unit_max_hr">% de la FC máx.</string>
-    <string name="unit_over_limit">% sobre el límite</string>
     <string name="unit_of_limit">% del límite</string>
     <string name="range_hint">Entre %1$s y %2$s %3$s.</string>
 

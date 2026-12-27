@@ -22,7 +22,8 @@ class GuardPainterTest {
         dentro.copy(
             primary = Reading(Metric.POWER, 224, 215, Status.OVER),
             status = Status.OVER,
-            burstLeft = 0,
+            climbElevationLeft = null,
+            climbDistanceLeft = null,
             redSeconds = 8,
             totalRedSeconds = 222,
         )
@@ -72,6 +73,8 @@ class GuardPainterTest {
             "sin_datos" to GuardState.EMPTY.copy(primary = Reading(Metric.POWER, null, 199, Status.NO_DATA)),
             "sin_perfil" to GuardState.EMPTY,
             "total_largo" to pasado.copy(totalRedSeconds = 3_822, redSeconds = 125),
+            "a_la_cima_pies_millas" to dentro.copy(profile = Profile(imperialElevation = true, imperialDistance = true)),
+            "a_la_cima_largo" to dentro.copy(climbElevationLeft = 1_234, climbDistanceLeft = 18_400),
             "avisos_off" to apagado,
             "avisos_off_sin_datos" to GuardState.EMPTY.copy(alertsOn = false, profile = apagado.profile),
             "avisos_off_sin_zonas" to apagado.copy(profile = Profile(ftp = 262, maxHeartRate = 195)),
