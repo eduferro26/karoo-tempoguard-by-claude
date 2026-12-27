@@ -82,10 +82,11 @@ class GuardModelTest {
     }
 
     @Test
-    fun `texto del campo y del aviso`() {
+    fun `datos del campo y texto del aviso`() {
         val state = ride(1, watts = 190.0).state
-        assertEquals("190 / 199 W · LLANO", state.headline())
-        assertEquals("130 / 156 ppm", state.detail())
+        assertEquals(Reading(Metric.POWER, 190, 199, Status.NEAR), state.primary)
+        assertEquals(Reading(Metric.HEART_RATE, 130, 156, Status.OK), state.secondary)
+        assertEquals(Terrain.FLAT, state.terrain)
         model.recording = true
         val alert = ride(20, watts = 224.0).alert
         assertEquals("Afloja: 224 W", alert?.title())
@@ -119,7 +120,8 @@ class GuardModelTest {
         val state = ride(120, grade = -6.0, watts = 400.0, bpm = 190.0)
         assertEquals(Terrain.DESCENT, state.state.terrain)
         assertEquals(Status.DESCENT, state.state.status)
-        assertEquals("400 W · BAJADA", state.state.headline())
+        // En bajada no hay límite.
+        assertEquals(Reading(Metric.POWER, 400, null, Status.DESCENT), state.state.primary)
         assertNull(state.alert)
     }
 
@@ -262,13 +264,8 @@ class GuardModelTest {
     fun `pulso como metrica principal`() {
         model.config = model.config.copy(primary = Metric.HEART_RATE)
         val state = ride(1, watts = 150.0, bpm = 150.0).state
-        assertEquals("150 / 156 ppm · LLANO", state.headline())
-        assertEquals("150 / 199 W", state.detail())
-    }
-
-    @Test
-    fun `la tolerancia de repecho no vale en llano`() {
-        assertEquals(Status.OVER, ride(1, watts = 205.0).state.status)
+        assertEquals(Reading(Metric.HEART_RATE, 150, 156, Status.NEAR), state.primary)
+        assertEquals(Reading(Metric.POWER, 150, 199, Status.OK), state.secondary)
     }
 
     @Test
@@ -277,7 +274,6 @@ class GuardModelTest {
         val state = ride(1).state
         assertNull(state.primary)
         assertEquals(Status.NO_DATA, state.status)
-        assertEquals("Sin perfil · LLANO", state.headline())
     }
 
     @Test

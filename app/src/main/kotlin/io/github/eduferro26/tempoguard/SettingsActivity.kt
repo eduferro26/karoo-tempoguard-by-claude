@@ -45,7 +45,6 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import io.hammerhead.karooext.KarooSystemService
-import io.hammerhead.karooext.models.RideState
 import io.hammerhead.karooext.models.UserProfile
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -58,9 +57,6 @@ import kotlin.math.roundToInt
 class SettingsActivity : ComponentActivity() {
     private val karoo by lazy { KarooSystemService(this) }
     private var profile by mutableStateOf(Profile())
-
-    /** Con una actividad grabando o en pausa, el interruptor general no se puede tocar. */
-    private var riding by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,7 +71,6 @@ class SettingsActivity : ComponentActivity() {
             SettingsScreen(
                 config = config,
                 profile = profile,
-                riding = riding,
                 onChange = {
                     config = it
                     settings.save(it)
@@ -88,9 +83,6 @@ class SettingsActivity : ComponentActivity() {
         karoo.connect()
         karoo.addConsumer { user: UserProfile ->
             runOnUiThread { profile = Profile(ftp = user.ftp, maxHeartRate = user.maxHr) }
-        }
-        karoo.addConsumer { ride: RideState ->
-            runOnUiThread { riding = ride !is RideState.Idle }
         }
     }
 
@@ -111,7 +103,6 @@ fun SettingsScreen(
     onChange: (GuardConfig) -> Unit,
     onClose: () -> Unit,
     startPage: SettingsPage = SettingsPage.MAIN,
-    riding: Boolean = false,
 ) {
     var page by remember { mutableStateOf(startPage) }
     val back = { if (page == SettingsPage.MAIN) onClose() else page = SettingsPage.MAIN }
@@ -119,7 +110,7 @@ fun SettingsScreen(
 
     Box(modifier = Modifier.fillMaxSize().background(KarooColors.Background)) {
         when (page) {
-            SettingsPage.MAIN -> MainPage(config, profile, riding, onChange) { page = it }
+            SettingsPage.MAIN -> MainPage(config, profile, onChange) { page = it }
             SettingsPage.PRIMARY -> PrimaryPage(config, onChange)
             SettingsPage.CLIMB_ENTER -> ClimbEnterPage(config, onChange)
             SettingsPage.CLIMB_EXIT -> ClimbExitPage(config, onChange)
@@ -138,30 +129,20 @@ fun SettingsScreen(
 private fun MainPage(
     config: GuardConfig,
     profile: Profile,
-    riding: Boolean,
     onChange: (GuardConfig) -> Unit,
     open: (SettingsPage) -> Unit,
 ) {
     var confirmReset by remember { mutableStateOf(false) }
     val power = config.primary == Metric.POWER
     KarooPage(stringResource(R.string.app_name)) {
-        // Interruptor general: manda sobre todo y no se cambia con una actividad en marcha.
+        // Interruptor general: manda sobre todo. En marcha no se puede cambiar porque el Karoo no deja abrir los ajustes.
         KarooSectionHeader(stringResource(R.string.section_general))
         KarooRow(
             label = stringResource(R.string.alerts_master),
             icon = if (config.alertsOn) Icons.Outlined.NotificationsActive else Icons.Outlined.NotificationsOff,
-            iconTint = if (riding) KarooColors.TextHint else KarooColors.Accent,
-            labelColor = if (riding) KarooColors.TextHint else KarooColors.Text,
-            subLabel =
-                stringResource(
-                    when {
-                        riding -> R.string.alerts_master_locked
-                        config.alertsOn -> R.string.alerts_master_on
-                        else -> R.string.alerts_master_off
-                    },
-                ),
+            subLabel = stringResource(if (config.alertsOn) R.string.alerts_master_on else R.string.alerts_master_off),
             value = onOff(config.alertsOn),
-            onClick = if (riding) null else ({ onChange(config.copy(alertsOn = !config.alertsOn)) }),
+            onClick = { onChange(config.copy(alertsOn = !config.alertsOn)) },
         )
 
         KarooSectionHeader(stringResource(R.string.section_metric))

@@ -7,5 +7,5 @@
     "latestVersionCode": 1,
     "developer": "eduferro26",
     "description": "Avisa cuando te pasas de potencia o pulso, con un límite para el llano y otro para las subidas.",
-    "releaseNotes": "Usa ClimbER: dentro de una subida, un descanso ya no cambia el terreno. «A la cima» sustituye a Repecho, que desaparece de los ajustes y de la pantalla."
+    "releaseNotes": "Limpieza: fuera el código que ya no se usaba. Nada cambia en la app."
 }

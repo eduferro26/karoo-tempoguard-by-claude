@@ -4,12 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
@@ -22,11 +17,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.IntOffset
-import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -36,7 +26,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -74,34 +63,16 @@ object KarooColors {
     /** Slate blue-grey: back button, list icons, selected segment, slider thumb. */
     val Accent = Color(0xFFA0B4BE)
 
-    /** Darker slate used for filled buttons (e.g. "SELECCIONAR"). */
-    val Button = Color(0xFF6E8A98)
-
     val Text = Color(0xFF000000)
 
     /** Dark slate of the big setting headings and segmented-control labels ("Brillo automático"). */
     val Heading = Color(0xFF1B2D2D)
-
-    /** Unselected radio ring. */
-    val RadioOff = Color(0xFF777777)
-
-    /** Test sent but not confirmed by the light. */
-    val Warning = Color(0xFFF5A623)
 
     /** Secondary / description text. */
     val TextSecondary = Color(0xFF7D7D7D)
 
     /** "Actual" style hint text. */
     val TextHint = Color(0xFF979797)
-
-    /** "CONECTADO", check marks, connected card border. */
-    val Green = Color(0xFF0DBA75)
-
-    /** Battery / progress fill. */
-    val GreenFill = Color(0xFF32E09A)
-
-    /** "Eliminar" and other destructive actions. */
-    val Red = Color(0xFFFF5252)
 }
 
 // Sizes measured from Karoo OS screenshots (480x800 px, 1.875 px per dp).
@@ -255,19 +226,6 @@ fun KarooHeading(
     }
 }
 
-/** Grey line between setting groups, inset like the text. */
-@Composable
-fun KarooInsetDivider() {
-    Box(
-        modifier =
-            Modifier
-                .padding(horizontal = EdgePadding, vertical = 10.dp)
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(KarooColors.Divider),
-    )
-}
-
 /**
  * Karoo's segmented selector ("Apagado | Encendido", "Oscuro | Luz | Automático"): grey pill, the
  * chosen option highlighted in slate.
@@ -299,86 +257,6 @@ fun KarooSegmented(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(option, fontSize = 14.sp, color = KarooColors.Heading, maxLines = 1)
-            }
-        }
-    }
-}
-
-/** On/off as Karoo shows it on a settings page: "Apagado | Encendido". */
-@Composable
-fun KarooOnOff(
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    KarooSegmented(listOf("Apagado", "Encendido"), if (checked) 1 else 0) { onCheckedChange(it == 1) }
-}
-
-/** Karoo's slider ("Nivel de brillo"): grey rounded track, darker fill, big slate knob with an icon. */
-@Composable
-fun KarooSlider(
-    value: Float,
-    valueRange: ClosedFloatingPointRange<Float>,
-    onValueChange: (Float) -> Unit,
-    onValueChangeFinished: () -> Unit,
-    icon: ImageVector,
-) {
-    val onChange by rememberUpdatedState(onValueChange)
-    val onFinished by rememberUpdatedState(onValueChangeFinished)
-    val span = (valueRange.endInclusive - valueRange.start).takeIf { it > 0f } ?: 1f
-    val fraction = ((value - valueRange.start) / span).coerceIn(0f, 1f)
-    BoxWithConstraints(modifier = Modifier.padding(horizontal = EdgePadding).fillMaxWidth().height(48.dp)) {
-        val density = LocalDensity.current
-        val widthPx = constraints.maxWidth.toFloat()
-        val thumbPx = with(density) { 48.dp.toPx() }
-        val travelPx = (widthPx - thumbPx).coerceAtLeast(1f)
-
-        fun valueAt(x: Float): Float = valueRange.start + ((x - thumbPx / 2f) / travelPx).coerceIn(0f, 1f) * span
-
-        val thumbOffsetPx = fraction * travelPx
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .pointerInput(widthPx) {
-                        detectTapGestures { offset ->
-                            onChange(valueAt(offset.x))
-                            onFinished()
-                        }
-                    }.pointerInput(widthPx) {
-                        detectHorizontalDragGestures(
-                            onDragEnd = { onFinished() },
-                            onDragCancel = { onFinished() },
-                        ) { change, _ ->
-                            change.consume()
-                            onChange(valueAt(change.position.x))
-                        }
-                    },
-        ) {
-            Box(
-                modifier =
-                    Modifier
-                        .align(Alignment.CenterStart)
-                        .fillMaxWidth()
-                        .height(26.dp)
-                        .background(KarooColors.Band, RoundedCornerShape(13.dp)),
-            )
-            Box(
-                modifier =
-                    Modifier
-                        .align(Alignment.CenterStart)
-                        .width(with(density) { (thumbOffsetPx + thumbPx / 2f).toDp() })
-                        .height(26.dp)
-                        .background(KarooColors.Divider, RoundedCornerShape(13.dp)),
-            )
-            Box(
-                modifier =
-                    Modifier
-                        .offset { IntOffset(thumbOffsetPx.roundToInt(), 0) }
-                        .size(48.dp)
-                        .background(KarooColors.Accent, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(icon, contentDescription = null, tint = KarooColors.Text, modifier = Modifier.size(24.dp))
             }
         }
     }

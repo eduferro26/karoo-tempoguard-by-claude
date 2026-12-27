@@ -78,13 +78,7 @@ data class Reading(
     val value: Int?,
     val limit: Int?,
     val status: Status,
-) {
-    /** «212 / 215 W»; sin límite (en bajada), solo «212 W». */
-    fun text(): String {
-        val shown = value?.toString() ?: "--"
-        return if (limit == null) "$shown ${metric.unit}" else "$shown / $limit ${metric.unit}"
-    }
-}
+)
 
 data class GuardState(
     val terrain: Terrain,
@@ -117,12 +111,6 @@ data class GuardState(
     val vam: Int? = null,
     val profile: Profile = Profile(),
 ) {
-    /** Primera línea del campo: «212 / 215 W · SUBIDA». */
-    fun headline(): String = "${primary?.text() ?: "Sin perfil"} · ${terrain.label}"
-
-    /** Segunda línea del campo: la métrica secundaria, si la hay. */
-    fun detail(): String? = secondary?.text()
-
     companion object {
         val EMPTY = GuardState(Terrain.FLAT, null, null, Status.NO_DATA)
 
