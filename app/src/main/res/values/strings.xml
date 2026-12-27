@@ -19,6 +19,19 @@
     <string name="screen_ascent">Ascenso</string>
     <string name="screen_vam">VAM 30 s</string>
 
+    <!-- Estilo Cuadro -->
+    <string name="gauge_power">Potencia 3s</string>
+    <string name="gauge_limit">Límite</string>
+    <string name="gauge_average">Media</string>
+    <string name="gauge_total">Total</string>
+
+    <!-- Estilo de la pantalla -->
+    <string name="style">Estilo</string>
+    <string name="style_bands">Franjas</string>
+    <string name="style_bands_desc">Fondo liso y líneas finas</string>
+    <string name="style_gauge">Cuadro</string>
+    <string name="style_gauge_desc">Barras que se encienden</string>
+
     <!-- Toque en la franja de la métrica vigilada -->
     <string name="watch_name_heart_rate">Pulso</string>
     <string name="watch_name_power">Potencia</string>
@@ -40,6 +53,7 @@
     <string name="section_limits">Límites</string>
     <string name="section_alerts">Avisos</string>
     <string name="section_manage">Gestionar</string>
+    <string name="section_screen">Pantalla</string>
 
     <!-- Interruptor general -->
     <string name="alerts_master">Monitorear</string>

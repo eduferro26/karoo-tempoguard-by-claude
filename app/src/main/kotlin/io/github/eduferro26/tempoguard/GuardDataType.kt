@@ -26,7 +26,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import java.util.Locale
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -54,7 +53,8 @@ class GuardDataType(
         val (width, height) = config.viewSize
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         scope.launch {
-            val painter = GuardPainter(context)
+            val bands = GuardPainter(context)
+            val gauge = GaugePainter(context)
             var drawn: Pair<GuardState, Boolean>? = null
             var drawnAt = 0L
             // Se redibuja al llegar cada dato, pero no más de una vez por segundo: el SDK descarta el resto.
@@ -64,7 +64,9 @@ class GuardDataType(
                 val next = source.value to isNight(context)
                 if (next != drawn) {
                     val views = RemoteViews(context.packageName, R.layout.field)
-                    views.setImageViewBitmap(R.id.field, painter.render(next.first, next.second, width, height))
+                    val (shown, night) = next
+                    val painter = if (shown.style == Style.GAUGE) gauge::render else bands::render
+                    views.setImageViewBitmap(R.id.field, painter(shown, night, width, height))
                     tap?.let { views.setOnClickPendingIntent(R.id.tap_watch, it.intent) }
                     emitter.updateView(views)
                     drawn = next
@@ -238,7 +240,7 @@ class GuardPainter(
                 active = watching,
             )
             next(BIG_HEIGHT)
-            cell(context.getString(R.string.screen_grade), state.grade?.let { decimal(it) }, "%", LEFT)
+            cell(context.getString(R.string.screen_grade), state.grade?.let { Units.decimal(it) }, "%", LEFT)
             if (alertsOn) {
                 // Sin subida de ClimbER no hay cima: «--» y sin dato al lado.
                 val left = state.climbElevationLeft
@@ -268,7 +270,7 @@ class GuardPainter(
                     state.redSeconds.toString(),
                     "s",
                     RIGHT,
-                    side = context.getString(R.string.screen_total) to duration(state.totalRedSeconds),
+                    side = context.getString(R.string.screen_total) to Units.duration(state.totalRedSeconds),
                     end = REF_WIDTH - MARGIN,
                     color = if (state.redSeconds > 0) theme.over else theme.ink,
                 )
@@ -277,15 +279,14 @@ class GuardPainter(
             }
         }
 
-        private fun elevation(meters: Int): String =
-            (if (state.profile.imperialElevation) (meters * FEET_PER_METER).roundToInt() else meters).toString()
+        private fun elevation(meters: Int): String = Units.elevation(meters, state.profile)
 
-        private fun elevationUnit(): String = if (state.profile.imperialElevation) "ft" else "m"
+        private fun elevationUnit(): String = Units.elevationUnit(state.profile)
 
-        /** Distancia en km o millas, con un decimal: «1,8». */
-        private fun distance(meters: Int): String = decimal(meters / if (state.profile.imperialDistance) METERS_PER_MILE else 1000.0)
+        private fun distance(meters: Int): String = Units.distance(meters, state.profile)
 
-        private fun distanceUnit(): String = if (state.profile.imperialDistance) "MI" else "KM"
+        // Franjas escribe las etiquetas pequeñas en mayúsculas, como MEDIA y TOTAL.
+        private fun distanceUnit(): String = Units.distanceUnit(state.profile).uppercase()
 
         private fun next(height: Float) {
             top += height
@@ -531,18 +532,6 @@ class GuardPainter(
         private const val GAP = 5f
         private const val LEFT = MARGIN
         private const val RIGHT = REF_WIDTH / 2 + 24f
-        private const val NO_VALUE = "--"
-        private const val FEET_PER_METER = 3.28084
-        private const val METERS_PER_MILE = 1609.344
-
-        private fun decimal(value: Double) = String.format(Locale.forLanguageTag("es"), "%.1f", value)
-
-        /** «3:42», o «1:03:42» pasada la hora. */
-        fun duration(seconds: Int): String {
-            val h = seconds / 3600
-            val m = seconds % 3600 / 60
-            val s = seconds % 60
-            return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%d:%02d".format(m, s)
-        }
+        private const val NO_VALUE = Units.NO_VALUE
     }
 }

@@ -20,6 +20,7 @@ import androidx.compose.material.icons.automirrored.outlined.TrendingFlat
 import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.NotificationsNone
@@ -94,7 +95,7 @@ class SettingsActivity : ComponentActivity() {
 }
 
 /** Páginas interiores; cada una se abre desde su fila, como «Alertas de audio» en el Karoo. */
-enum class SettingsPage { MAIN, PRIMARY, CLIMB_ENTER, CLIMB_EXIT, DESCENT, TERRAIN_TIME, FLAT, CLIMB, WARNING, ALERT_DELAY }
+enum class SettingsPage { MAIN, PRIMARY, CLIMB_ENTER, CLIMB_EXIT, DESCENT, TERRAIN_TIME, FLAT, CLIMB, WARNING, ALERT_DELAY, STYLE }
 
 @Composable
 fun SettingsScreen(
@@ -120,6 +121,7 @@ fun SettingsScreen(
             SettingsPage.CLIMB -> LimitsPage(stringResource(R.string.climb), climb = true, config, profile, onChange)
             SettingsPage.WARNING -> WarningPage(config, onChange)
             SettingsPage.ALERT_DELAY -> AlertDelayPage(config, onChange)
+            SettingsPage.STYLE -> StylePage(config, onChange)
         }
         KarooBackButton(onClick = back, modifier = Modifier.align(Alignment.BottomStart))
     }
@@ -226,10 +228,18 @@ private fun MainPage(
             icon = Icons.Outlined.Refresh,
             subLabel = stringResource(R.string.reset_desc),
             onClick = {
-                // El interruptor general no se toca al restablecer: es un modo, no un ajuste fino.
-                if (confirmReset) onChange(GuardConfig(alertsOn = config.alertsOn))
+                // El interruptor general y el estilo no se tocan al restablecer: son modos, no ajustes finos.
+                if (confirmReset) onChange(GuardConfig(alertsOn = config.alertsOn, style = config.style))
                 confirmReset = !confirmReset
             },
+        )
+
+        KarooSectionHeader(stringResource(R.string.section_screen))
+        KarooRow(
+            label = stringResource(R.string.style),
+            icon = Icons.Outlined.Dashboard,
+            value = stringResource(config.style.label),
+            onClick = { open(SettingsPage.STYLE) },
         )
 
         Spacer(modifier = Modifier.height(16.dp))

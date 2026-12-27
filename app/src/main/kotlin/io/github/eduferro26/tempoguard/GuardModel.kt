@@ -11,6 +11,15 @@ enum class Terrain(val label: String, val phrase: String) {
     DESCENT("BAJADA", "en bajada"),
 }
 
+/** Estilo de la pantalla de datos. Solo cambia el dibujo. */
+enum class Style {
+    /** Franjas, el de fábrica. */
+    BANDS,
+
+    /** Cuadro: barras que se encienden. */
+    GAUGE,
+}
+
 enum class Metric(val unit: String) {
     POWER("W"),
     HEART_RATE("ppm"),
@@ -37,6 +46,7 @@ enum class Status {
 data class GuardConfig(
     /** Interruptor general: apagado no avisa nunca y la pantalla pasa a mostrar zonas. Manda sobre todo. */
     val alertsOn: Boolean = true,
+    val style: Style = Style.BANDS,
     val primary: Metric = Metric.POWER,
     val secondary: Secondary = Secondary.SAFETY,
     /** Pendiente (%) a partir de la que se entra en subida. */
@@ -110,6 +120,7 @@ data class GuardState(
     /** VAM media de 30 s, en metros por hora. */
     val vam: Int? = null,
     val profile: Profile = Profile(),
+    val style: Style = Style.BANDS,
 ) {
     companion object {
         val EMPTY = GuardState(Terrain.FLAT, null, null, Status.NO_DATA)
@@ -334,6 +345,7 @@ class GuardModel(
                 ascent = ascent?.value?.roundToInt(),
                 vam = vam?.takeIf { it.isFresh(time) }?.value?.roundToInt(),
                 profile = profile,
+                style = config.style,
             )
         return Evaluation(state, checkAlert(time, state))
     }

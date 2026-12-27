@@ -17,6 +17,7 @@ import java.io.File
 @Config(sdk = [34], qualifiers = "es")
 class GuardPainterTest {
     private val painter = GuardPainter(RuntimeEnvironment.getApplication())
+    private val gauge = GaugePainter(RuntimeEnvironment.getApplication())
     private val dentro = GuardState.PREVIEW
     private val pasado =
         dentro.copy(
@@ -91,6 +92,17 @@ class GuardPainterTest {
     }
 
     @Test
+    fun `cuadro de dia y de noche`() {
+        states.forEach { (name, state) ->
+            val day = save("cuadro_${name}_dia", state, false, 480, 641, gauge::render)
+            val night = save("cuadro_${name}_noche", state, true, 480, 641, gauge::render)
+            assertNotEquals(name, day.getPixel(2, 2), night.getPixel(2, 2))
+        }
+        // La muestra de la página de elegir estilo.
+        save("cuadro_muestra", dentro, false, 198, 264, gauge::render)
+    }
+
+    @Test
     fun `en una celda pequena se escala`() {
         save("pantalla_celda_dia", dentro, false, 480, 200)
     }
@@ -103,9 +115,9 @@ class GuardPainterTest {
 
     @Test
     fun `duracion del total en rojo`() {
-        assertEquals("0:00", GuardPainter.duration(0))
-        assertEquals("3:42", GuardPainter.duration(222))
-        assertEquals("1:03:42", GuardPainter.duration(3_822))
+        assertEquals("0:00", Units.duration(0))
+        assertEquals("3:42", Units.duration(222))
+        assertEquals("1:03:42", Units.duration(3_822))
     }
 
     private fun save(
@@ -114,8 +126,9 @@ class GuardPainterTest {
         night: Boolean,
         width: Int,
         height: Int,
+        render: (GuardState, Boolean, Int, Int) -> Bitmap = painter::render,
     ): Bitmap {
-        val bitmap = painter.render(state, night, width, height)
+        val bitmap = render(state, night, width, height)
         val file = File("build/capturas/$name.png")
         file.parentFile?.mkdirs()
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }

@@ -16,7 +16,7 @@ Extensión para el Hammerhead Karoo que te avisa cuando vas por encima de tu rit
 - **Subidas de ClimbER.** Dentro de una subida que detecta ClimbER, con ruta o sin ella, el terreno se queda en SUBIDA hasta la cima aunque haya un descanso. Si te desvías cuesta abajo, la pendiente manda y pasa a BAJADA.
 - **Vigilar la otra métrica.** Si la principal es la potencia, el pulso también tiene su límite y, si lo pasa, avisa (y al revés). Se puede apagar desde los ajustes o pulsando dos veces su franja en la pantalla.
 - **Sin potenciómetro** (o si deja de dar datos durante 5 s), pasa solo al pulso.
-- **Pantalla de datos.** Ocupa una página entera, con el estilo Franjas de [Karoo Screens](https://github.com/eduferro26/karoo-screens-by-claude):
+- **Pantalla de datos.** Ocupa una página entera, con el estilo Franjas de [Karoo Screens](https://github.com/eduferro26/karoo-screens-by-claude), o Cuadro si lo eliges en **Pantalla → Estilo**:
   - **Arriba, la métrica principal:** el número grande, su límite a la izquierda y el terreno a la derecha. Debajo, una barra verde, naranja y roja con el % del límite. Si te pasas, el número se pone rojo.
   - **Debajo, la vigilada:** igual, con **AVISO ON/OFF** a la derecha. Sin vigilar, la barra va en gris.
   - **Abajo:** pendiente, lo que falta a la cima (desnivel y distancia, de ClimbER), cadencia con su media, y segundos seguidos en rojo con el total de la actividad.
@@ -40,8 +40,9 @@ Abre **Tempo Guard** desde el menú de apps del Karoo. La pantalla sigue el aspe
 - **Límites**: % del FTP y de la FC máx. en llano y en subida, con los W y ppm que suponen según tu perfil.
 - **General**: el interruptor general de los avisos.
 - **Avisos**: desde qué % del límite se pone amarillo, cuántos segundos en rojo antes de avisar y si suena.
+- **Pantalla**: el estilo de la pantalla de datos, Franjas o Cuadro, eligiendo con una muestra de cada uno.
 
-Los números se escriben en un recuadro con el teclado numérico, como la FC máxima en los ajustes del Karoo; debajo se indica entre qué valores puede estar cada uno. **Restablecer configuración** vuelve a los valores de la tabla de arriba.
+Los números se escriben en un recuadro con el teclado numérico, como la FC máxima en los ajustes del Karoo; debajo se indica entre qué valores puede estar cada uno. **Restablecer configuración** vuelve a los valores de la tabla de arriba, salvo el interruptor general y el estilo.
 
 ## Interruptor general
 
@@ -77,4 +78,4 @@ Cada push a la rama por defecto publica una versión con `karoo-tempoguard.apk` 
 
 La clave `app/sideload.keystore` es pública a propósito: solo sirve para que cada versión se instale encima de la anterior.
 
-La letra de la pantalla de datos es [Barlow Semi Condensed](https://github.com/jpt/barlow) (licencia OFL, en `docs/LICENSE-barlow-semi-condensed`), la misma que las franjas de Karoo Screens.
+Las letras de la pantalla de datos son las de Karoo Screens, con licencia OFL: [Barlow Semi Condensed](https://github.com/jpt/barlow) en Franjas (`docs/LICENSE-barlow-semi-condensed`) y [Saira Condensed](https://github.com/Omnibus-Type/Saira) en Cuadro (`docs/LICENSE-saira-condensed`).

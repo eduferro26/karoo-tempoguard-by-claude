@@ -12,6 +12,7 @@ class GuardSettings(context: Context) {
         val d = GuardConfig()
         return GuardConfig(
             alertsOn = prefs.getBoolean(ALERTS_ON, d.alertsOn),
+            style = enumOr(STYLE, d.style),
             primary = enumOr(PRIMARY, d.primary),
             secondary = enumOr(SECONDARY, d.secondary),
             climbEnterGrade = decimal(CLIMB_ENTER, d.climbEnterGrade),
@@ -33,6 +34,7 @@ class GuardSettings(context: Context) {
         prefs
             .edit()
             .putBoolean(ALERTS_ON, config.alertsOn)
+            .putString(STYLE, config.style.name)
             .putString(PRIMARY, config.primary.name)
             .putString(SECONDARY, config.secondary.name)
             .putFloat(CLIMB_ENTER, config.climbEnterGrade.toFloat())
@@ -67,6 +69,7 @@ class GuardSettings(context: Context) {
 
     private companion object {
         const val ALERTS_ON = "alerts_on"
+        const val STYLE = "style"
         const val PRIMARY = "primary"
         const val SECONDARY = "secondary"
         const val CLIMB_ENTER = "climb_enter_grade"

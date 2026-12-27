@@ -47,6 +47,7 @@ class SettingsActivityTest {
         capture("ajustes_main_sin_perfil", SettingsPage.MAIN, profile = Profile())
         capture("ajustes_main_pulso", SettingsPage.MAIN, GuardConfig(primary = Metric.HEART_RATE, secondary = Secondary.OFF))
         capture("ajustes_main_avisos_off", SettingsPage.MAIN, GuardConfig(alertsOn = false))
+        capture("ajustes_style_cuadro", SettingsPage.STYLE, GuardConfig(style = Style.GAUGE))
     }
 
     @Test
@@ -59,6 +60,7 @@ class SettingsActivityTest {
         val config =
             GuardConfig(
                 alertsOn = false,
+                style = Style.GAUGE,
                 primary = Metric.HEART_RATE,
                 secondary = Secondary.OFF,
                 climbEnterGrade = 4.5,
