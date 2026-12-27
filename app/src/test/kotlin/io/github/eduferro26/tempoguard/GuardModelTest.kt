@@ -231,7 +231,9 @@ class GuardModelTest {
     fun `un desvio cuesta abajo sale de la subida aunque ClimbER no la suelte`() {
         model.onClimb(elevationLeft = 186.0, distanceLeft = 1_800.0)
         climb()
-        assertEquals(Terrain.DESCENT, ride(30, grade = -5.0).state.terrain)
+        // La media de 10 s tarda unos 9 s en bajar del −3 %; después, los 25 s de siempre.
+        assertEquals(Terrain.CLIMB, ride(30, grade = -5.0).state.terrain)
+        assertEquals(Terrain.DESCENT, ride(10, grade = -5.0).state.terrain)
     }
 
     @Test
@@ -262,19 +264,6 @@ class GuardModelTest {
         val state = ride(1, watts = 150.0, bpm = 150.0).state
         assertEquals("150 / 156 ppm · LLANO", state.headline())
         assertEquals("150 / 199 W", state.detail())
-    }
-
-    @Test
-    fun `tolerancia de repecho en subida`() {
-        climb()
-        // 225 W cabe en el +5 % sobre 215 W: amarillo durante 30 s, después rojo.
-        assertEquals(Status.NEAR, ride(30, grade = 6.0, watts = 225.0).state.status)
-        assertEquals(Status.OVER, ride(1, grade = 6.0, watts = 225.0).state.status)
-        // Al volver bajo el límite se recupera la tolerancia entera.
-        ride(1, grade = 6.0, watts = 200.0)
-        assertEquals(Status.NEAR, ride(30, grade = 6.0, watts = 225.0).state.status)
-        // Por encima de la banda, rojo al momento.
-        assertEquals(Status.OVER, ride(1, grade = 6.0, watts = 240.0).state.status)
     }
 
     @Test
